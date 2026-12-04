@@ -7,7 +7,7 @@ import { IntegridadEstadisticaComponent } from './integridad-estadistica.compone
 import { BienvenidaComponent } from './bienvenida.component';
 @Component({
  selector:'app-modulo-info',standalone:true,imports:[CommonModule,RouterLink,IntegridadEstadisticaComponent,BienvenidaComponent],
- template:`<app-bienvenida *ngIf="titulo === 'Inicio' && (admin || (integridad && nivel === 2))" [admin]="admin"></app-bienvenida><app-integridad-estadistica *ngIf="titulo === 'Estadística' && integridad && nivel === 2"></app-integridad-estadistica><div class="registrar-page" *ngIf="!(titulo === 'Estadística' && integridad && nivel === 2) && !(titulo === 'Inicio' && (admin || (integridad && nivel === 2)))"><div class="registrar-card">
+ template:`<app-bienvenida *ngIf="listo && titulo === 'Inicio'" [admin]="admin" [integridad]="integridad" [nivel]="nivel" [base]="base"></app-bienvenida><app-integridad-estadistica *ngIf="listo && titulo === 'Estadística' && !admin" [integridad]="integridad" [nivel]="nivel" [base]="base"></app-integridad-estadistica><div class="registrar-page" *ngIf="titulo !== 'Inicio' && titulo !== 'Estadística'"><div class="registrar-card">
  <div class="titulo-container"><div class="titulo-icono">▤</div><div><h2>{{nombre}} — {{titulo}}</h2>
  <p>SIQRED — Sistema de Quejas, Reclamos, Denuncias e Integridad</p></div></div>
  <div class="contenido">
@@ -41,13 +41,14 @@ import { BienvenidaComponent } from './bienvenida.component';
  styles:[`.registrar-page{padding:22px;background:#f4f7fb;min-height:80vh}.registrar-card{background:white;border:1px solid #e6eaf0;border-radius:14px;box-shadow:0 8px 28px #00000014;overflow:hidden}.titulo-container{display:flex;justify-content:center;align-items:center;gap:14px;padding:22px 30px;border-bottom:1px solid #e5e7eb}.titulo-icono{background:#0d5c3f;color:white;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;font-size:23px}h2{font-size:21px;color:#16392f;margin:0}.titulo-container p{font-size:13px;color:#7a8491}.contenido{padding:26px;line-height:1.7}.indicadores{display:flex;gap:16px;flex-wrap:wrap}.indicadores article{padding:20px;border:1px solid #dce7e1;border-radius:8px;min-width:145px}.indicadores strong{display:block;font-size:30px;color:#0d5c3f}a{color:#0d5c3f;font-weight:600}li{margin-bottom:10px}`]
 })
 export class ModuloInfoComponent implements OnInit {
- nombre='';titulo='';base='';nivel=2;integridad=true;admin=false;casos:any[]=[];indicadores:any[]=[];error='';
+ listo=false; nombre='';titulo='';base='';nivel=2;integridad=true;admin=false;casos:any[]=[];indicadores:any[]=[];error='';
  constructor(private p:PrototipoService,private route:ActivatedRoute){}
  ngOnInit():void { this.route.data.subscribe(async d=>{
+  this.listo=false;
   try {
    this.titulo=d['titulo']||'Inicio';const c=await this.p.actualizarContexto();
    this.nombre=roles.find(r=>r.idRole===c.rol)?.name||'';this.nivel=nivelRol(c.rol);this.admin=c.rol===1;this.integridad=moduloRol(c.rol)==='INTEGRIDAD';
-   this.base=this.integridad?'/pages/integridad':'/pages/qrd'+this.nivel;
+   this.base=this.integridad?'/pages/integridad':'/pages/qrd'+this.nivel;this.listo=true;
    if(this.admin){const r=await this.p.motor.ejecutar('GET','/prototipo/resumen');this.casos=Array(r.total);this.indicadores=[{nombre:'Integridad',total:r.integridad},{nombre:'QRD',total:r.qrd}];}
    else {const rows=await this.p.motor.ejecutar('GET',this.integridad?'/integridad/bandeja?vista=listado':'/expedientes');
     this.casos=rows.map((r:any)=>r.expediente||r);this.indicadores=this.integridad ? [...new Set(rows.map((r:any)=>r.faseRespuesta))].map(fase=>({nombre: String(fase),total: rows.filter((r:any)=>r.faseRespuesta===fase).length})) : estados.map(e=>({nombre:e.nombre,total:this.casos.filter(r=>r.idEstado===e.idEstado).length})).filter(e=>e.total>0);}
