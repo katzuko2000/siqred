@@ -1,3 +1,4 @@
+import { cerrarSesion } from '../../acceso/sesion';
 import { PdfPreviewComponent } from '../../shared/pdf-preview.component';
 import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -47,6 +48,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     try { await this.p.motor.ejecutar('PUT', '/prototipo/contexto', { idInspectoria: Number(id) }); window.dispatchEvent(new Event('siqred-demo-context-changing')); await this.refrescar(); }
     finally { this.ocupado = false; }
   }
+  async salir(): Promise<void> { this.cerrarPdf(); cerrarSesion(); await this.router.navigateByUrl('/login'); }
   getMenuUrl(m: any): string { return m.url; }
   selectMenu(url: string): void { this.selectedMenu = url; }
   trackByMenuId(_i: number, m: any): number { return m.idMenu; }

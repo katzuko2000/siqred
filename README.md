@@ -67,3 +67,9 @@ Incluye filtros por fecha de registro, distribución de expedientes, registros m
 En Settings → Pages, seleccione Deploy from a branch, rama `main`, carpeta `/docs`. El código fuente Angular está en `sicopri_frontend/src`; el HTML, CSS y JavaScript compilados están en `docs`.
 
 Para generar la versión web: `cd sicopri_frontend` y `npm run build -- --base-href /siqred/`. Copie el contenido de `dist/sistema/browser` a `docs` en la raíz del repositorio antes de subir los cambios.
+
+## Acceso de presentación
+
+La entrada abre el login. Usuario: `presentador`. Contraseña: `SIQRED2026`. Después de Iniciar sesión, el diálogo de verificación acepta el código de presentación `123456`. El flujo no está conectado con Google Authenticator y no constituye autenticación ni protección de datos real. GitHub Pages entrega archivos públicos; el control de navegación se realiza en el navegador. No utilice credenciales institucionales.
+
+La sesión se mantiene durante la pestaña del navegador y puede finalizarse con **Salir**. Los PDF y expedientes locales se conservan al salir.

@@ -30,6 +30,7 @@
      <option *ngFor="let rol of rolesVista" [ngValue]="rol.id">{{rol.nombre}}</option>
     </select>
    </div>
+   <button type="button" class="salir-sesion" (click)="salir()" aria-label="Cerrar sesión">Salir</button>
   </mat-toolbar>
   <div class="contexto-prototipo">
    <span>Gestión de expedientes · Documentos y seguimiento</span>

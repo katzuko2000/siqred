@@ -519,3 +519,5 @@
 @media(max-width:900px){.contexto-prototipo{flex-direction:column;align-items:start}.toolbar{height:auto!important;padding:10px;flex-wrap:wrap}}
 
 .visor-local-fondo{position:fixed;inset:0;z-index:30000;background:#10251fe0;display:grid;place-items:center;padding:22px}.visor-local-caja{width:min(1000px,96vw);max-height:95vh;overflow:auto;background:white;border-radius:12px}.visor-local-caja header{padding:14px 20px;display:flex;justify-content:space-between;align-items:center;color:#164b36}.visor-local-caja button{padding:9px 15px;border:0;border-radius:6px;background:#176b49;color:white;cursor:pointer}
+
+.salir-sesion{background:transparent;border:1px solid #ffffff66;color:white;border-radius:7px;padding:8px 12px;font-size:13px;cursor:pointer}.salir-sesion:focus-visible{outline:3px solid #85c9ee;outline-offset:2px}
