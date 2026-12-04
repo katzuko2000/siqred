@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.angular/
+.prototype-runtime/
+.prototype-backups/
+.env
+.env.*
+*.log
+*.zip
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+docs/evidencias-prototipo/

@@ -1,0 +1,29 @@
+<fieldset>
+  <legend>Ubicación organizacional del personal involucrado</legend>
+  <div class="ubicacion-fila">
+    <label>NÚCLEO
+      <select aria-label="Núcleo del personal" [ngModel]="seleccion.idNucleo"
+        (ngModelChange)="cambiarNucleo($event)" [disabled]="disabled || cargando">
+        <option [ngValue]="null">No consignado</option>
+        <option *ngFor="let n of nucleos" [ngValue]="n.idNucleo">{{ n.nombre }}</option>
+      </select>
+    </label>
+    <label>GRAN UNIDAD
+      <select aria-label="Gran unidad del personal" [ngModel]="seleccion.idBrigada"
+        (ngModelChange)="cambiarBrigada($event)" [disabled]="disabled || cargando || !seleccion.idNucleo">
+        <option [ngValue]="null">No consignada</option>
+        <option *ngFor="let b of brigadas" [ngValue]="b.idBrigada">{{ b.nombre }}</option>
+      </select>
+    </label>
+    <label>UNIDAD
+      <select aria-label="Unidad del personal" [ngModel]="seleccion.idUnidad"
+        (ngModelChange)="cambiarUnidad($event)" [disabled]="disabled || cargando || !seleccion.idBrigada">
+        <option [ngValue]="null">No consignada</option>
+        <option *ngFor="let u of unidades" [ngValue]="u.idUnidad">{{ u.nombre }}</option>
+      </select>
+    </label>
+  </div>
+  <p>Consigne la ubicación que conoce. La inspectoría responsable se asigna por separado.</p>
+  <p *ngIf="cargando" role="status">Consultando catálogos...</p>
+  <p *ngIf="error" class="error" role="alert">{{ error }}</p>
+</fieldset>

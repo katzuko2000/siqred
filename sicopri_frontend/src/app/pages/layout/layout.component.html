@@ -1,0 +1,48 @@
+<div class="layout-container">
+<mat-sidenav-container class="sidenav-container">
+ <mat-sidenav id="sidenav" class="sidenav" mode="side" opened="true" disableClose="true">
+  <div class="sidenav-header">
+   <div class="logo-container"><img class="logo-img" src="assets/ep.png" alt="Logo de referencia del Ejército del Perú" width="105" height="110"></div>
+   <mat-divider class="divider"></mat-divider>
+   <div style="text-align:center"><h2 class="soporte-title">SIQRED</h2><h2 class="role-title">{{roleNameActivo}}</h2></div>
+  </div>
+  <nav class="menu-nav">
+   <button *ngFor="let menuItem of menus; trackBy: trackByMenuId" class="menu-button" [routerLinkActive]="['active']"
+    [routerLink]="getMenuUrl(menuItem)" (click)="selectMenu(menuItem.url)">
+    <span class="menu-icon" aria-hidden="true">{{menuItem.icon}}</span><span class="menu-text">{{menuItem.name}}</span>
+   </button>
+  </nav>
+  <div class="prototipo-herramientas">
+   <details><summary>Herramientas de presentación</summary>
+    <button type="button" (click)="preparar()" [disabled]="ocupado">Preparar datos de presentación</button>
+    <button type="button" (click)="descargarEjemplo('DENUNCIA')">Descargar denuncia PDF</button>
+    <button type="button" (click)="descargarEjemplo('INFORME')">Descargar informe PDF</button>
+    <button type="button" (click)="restablecer()" [disabled]="ocupado">Restablecer datos del prototipo</button>
+   </details>
+  </div>
+ </mat-sidenav>
+ <mat-sidenav-content class="app-content">
+  <mat-toolbar class="toolbar">
+   <div class="toolbar-title"><h1>SIQRED</h1></div>
+   <span class="local-environment">PROTOTIPO INTERACTIVO</span><span class="toolbar-spacer"></span>
+   <div class="role-switcher"><label class="role-switcher-label" for="vista-presentacion">VISTA:</label>
+    <select id="vista-presentacion" class="role-switcher-select" [ngModel]="rolActivoId" (ngModelChange)="cambiarVistaRol($event)" [disabled]="ocupado">
+     <option *ngFor="let rol of rolesVista" [ngValue]="rol.id">{{rol.nombre}}</option>
+    </select>
+   </div>
+  </mat-toolbar>
+  <div class="contexto-prototipo">
+   <span>Gestión de expedientes · Documentos y seguimiento</span>
+   <label *ngIf="contexto && rolActivoId !== 1" for="inspectoria-presentacion">Inspectoría activa:
+    <select id="inspectoria-presentacion" [ngModel]="contexto.idInspectoria" (ngModelChange)="cambiarInspectoria($event)" [disabled]="ocupado || contexto.nivel === 2">
+     <option *ngFor="let i of contexto.inspectoriasAutorizadas" [ngValue]="i.idInspectoria">{{i.nombre}}</option>
+    </select>
+   </label>
+  </div>
+  <main class="page-content-area"><router-outlet></router-outlet></main>
+  <app-footer class="app-footer"></app-footer>
+ </mat-sidenav-content>
+</mat-sidenav-container>
+</div>
+
+<div *ngIf="pdfConsultaUrl" class="visor-local-fondo" role="dialog" aria-modal="true" aria-label="Documento PDF"><section class="visor-local-caja"><header><strong>DOCUMENTO PDF — PROTOTIPO</strong><button type="button" (click)="cerrarPdf()">Cerrar visor PDF</button></header><app-pdf-preview [src]="pdfConsultaUrl"></app-pdf-preview></section></div>

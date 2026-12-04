@@ -1,0 +1,660 @@
+<div class="form-integridad"><div class="campo categoria-fija"><label>CATEGORÍA</label><input value="INTEGRIDAD" readonly aria-label="Categoría Integridad"></div>
+
+
+  <!-- ============================================ -->
+  <!-- TÍTULO -->
+  <!-- ============================================ -->
+
+  <div class="titulo-form">
+
+    REGISTRAR NUEVA DENUNCIA (PUD)
+
+  </div>
+
+
+  <!-- ============================================ -->
+  <!-- FILA 1 -->
+  <!-- ============================================ -->
+
+  <div class="fila fila-4">
+
+
+    <div class="campo">
+
+      <label>
+        TIPO DOC:
+      </label>
+
+
+      <select
+        [(ngModel)]="tipoDocumento">
+
+
+        <option
+          [ngValue]="null">
+
+          Seleccione
+
+        </option>
+
+
+        <option value="SOLICITUD">
+          Solicitud
+        </option>
+
+
+        <option value="OFICIO">
+          Oficio
+        </option>
+
+
+        <option value="INFORME">
+          Informe
+        </option>
+
+
+        <option value="CARTA_NOTARIAL">
+          Carta notarial
+        </option>
+
+
+        <option value="FAX">
+          Fax
+        </option>
+
+
+        <option value="OTROS">
+          Otros
+        </option>
+
+
+      </select>
+
+    </div>
+
+
+    <div class="campo">
+
+      <label>
+        N° DNI:
+      </label>
+
+
+      <input
+        type="text"
+        [(ngModel)]="dni" [disabled]="identificacion === 'ANONIMA'" maxlength="8"
+        placeholder="Ingrese DNI">
+
+    </div>
+
+
+    <div class="campo">
+
+      <label>
+        N° DE DOCUMENTO:
+      </label>
+
+
+      <input
+        type="text"
+        [(ngModel)]="codigo"
+        maxlength="100"
+        placeholder="Número del documento">
+
+    </div>
+
+
+    <div class="campo">
+
+      <label>
+        FECHA DE REGISTRO:
+      </label>
+
+
+      <input
+        type="text"
+        value="Automática al guardar"
+        aria-label="Fecha de registro automática"
+        readonly>
+
+    </div>
+
+  </div>
+
+
+  <!-- ============================================ -->
+  <!-- FILA 2 -->
+  <!-- ============================================ -->
+
+  <div class="fila fila-contacto">
+
+
+    <div class="campo">
+
+      <label>
+        CORREO ELEC:
+      </label>
+
+
+      <input
+        type="email"
+        [(ngModel)]="correo"
+        placeholder="Correo electrónico">
+
+    </div>
+
+
+    <div class="campo">
+
+      <label>
+        TELEF:
+      </label>
+
+
+      <input
+        type="text"
+        [(ngModel)]="telefono"
+        placeholder="Teléfono">
+
+    </div>
+
+
+    <div class="campo campo-fecha-corrupcion">
+
+      <label>
+        FECHA DE ACTO DE CORRUPCIÓN:
+      </label>
+
+
+      <input
+        type="date"
+        [(ngModel)]="fechaActoCorrupcion">
+
+    </div>
+
+  </div>
+
+
+  <!-- ============================================ -->
+  <!-- MOTIVO + MEDIDAS -->
+  <!-- ============================================ -->
+
+  <app-ubicacion-integridad [valor]="ubicacion" (valorChange)="actualizarUbicacion($event)" [disabled]="guardando"></app-ubicacion-integridad>
+
+  <fieldset class="inspectoria-registro" [disabled]="guardando || cargandoInspectorias">
+    <legend>Inspectoría responsable</legend>
+    <div class="fila fila-inspectoria">
+      <div class="campo">
+        <label for="registro-nucleo-ig">NÚCLEO IG</label>
+        <textarea id="registro-nucleo-ig" class="nucleo-ig-calculado" rows="2"
+          [value]="nucleoIg" readonly></textarea>
+      </div>
+      <div class="campo">
+        <label for="registro-ig">IG</label>
+        <select id="registro-ig" [(ngModel)]="idInspectoria" (ngModelChange)="seleccionarIg()"
+          [disabled]="cargandoGuarnicion || !inspectoriasFiltradas.length">
+          <option [ngValue]="null">Seleccione una inspectoría</option>
+          <option *ngFor="let ig of inspectoriasFiltradas" [ngValue]="ig.idInspectoria">{{ ig.nombre }} — Nivel {{ ig.nivel }}</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="registro-nivel-ig">NIVEL DE INSPECTORÍA</label>
+        <input id="registro-nivel-ig" [value]="nivelInspectoria ? 'Nivel ' + nivelInspectoria : ''" readonly>
+      </div>
+    </div>
+    <p *ngIf="cargandoInspectorias" role="status">Cargando inspectorías…</p>
+    <p *ngIf="errorInspectorias" class="error-inspectoria" role="alert">{{ errorInspectorias }}</p>
+    <p *ngIf="cargandoGuarnicion" role="status">Consultando la guarnición de la unidad…</p>
+    <p *ngIf="mensajeGuarnicion" class="error-inspectoria" role="status">{{ mensajeGuarnicion }}</p>
+    <p *ngIf="ubicacion.idNucleo && !ubicacion.idUnidad">Seleccione una unidad para completar la guarnición de Núcleo IG.</p>
+    <p *ngIf="ubicacion.idNucleo && !cargandoInspectorias && !errorInspectorias && !inspectoriasFiltradas.length" class="error-inspectoria" role="status">No hay inspectorías disponibles para esta selección</p>
+    <p *ngIf="!cargandoInspectorias && inspectoriasFiltradas.length && !idInspectoria">Seleccione una IG para guardar su asignación.</p>
+  </fieldset>
+
+
+  <div class="fila fila-2">
+
+
+    <div class="campo">
+
+      <label>
+
+        IDENTIFICA EL
+
+        <em>
+          MOTIVO DE TU DENUNCIA:
+        </em>
+
+      </label>
+
+
+      <select
+        [(ngModel)]="motivoDenuncia">
+
+
+        <option
+          [ngValue]="null">
+
+          Seleccione
+
+        </option>
+
+
+        <option value="APROPIACION">
+
+          Apropiación o uso indebido de recursos,
+          bienes o información del Estado.
+
+        </option>
+
+
+        <option value="FAVORECIMIENTO">
+
+          Favorecimiento indebido.
+
+        </option>
+
+
+        <option value="VENTAJAS">
+
+          Acceso a ventajas indebidas.
+
+        </option>
+
+
+        <option value="INFLUENCIAS">
+
+          Invocación de influencias en el Estado.
+
+        </option>
+
+
+        <option value="CONFLICTO">
+
+          Mantener intereses en conflicto.
+
+        </option>
+
+
+        <option value="OBSTRUCCION">
+
+          Obstrucción al acceso a la información pública.
+
+        </option>
+
+
+        <option value="AUTORIDAD">
+
+          Abuso de autoridad.
+
+        </option>
+
+
+        <option value="OTROS">
+
+          Otros.
+
+        </option>
+
+
+      </select>
+
+    </div>
+
+
+    <div class="campo">
+
+      <label>
+
+        <em>
+          MEDIDAS DE PROTECCIÓN:
+        </em>
+
+      </label>
+
+
+      <select
+        [(ngModel)]="medidaProteccion">
+
+
+        <option
+          [ngValue]="null">
+
+          Seleccione
+
+        </option>
+
+
+        <option value="RESERVA_IDENTIDAD">
+
+          Solicito reserva de identidad
+
+        </option>
+
+
+        <option value="PROTECCION_LABORAL">
+
+          Solicito protección laboral
+
+        </option>
+
+
+        <option value="POSTOR">
+
+          Solicito protección como postor
+          en un proceso de contratación pública
+
+        </option>
+
+
+        <option value="NINGUNA">
+
+          No solicito medidas de protección
+
+        </option>
+
+
+      </select>
+
+    </div>
+
+  </div>
+
+
+  <!-- ============================================ -->
+  <!-- IDENTIFICACIÓN + SEXO -->
+  <!-- ============================================ -->
+
+  <div class="fila fila-2">
+
+
+    <div class="campo">
+
+      <label>
+        IDENTIFICACIÓN DEL DENUNCIANTE:
+      </label>
+
+
+      <select
+        [(ngModel)]="identificacion" (ngModelChange)="identificacion === 'ANONIMA' ? dni = '' : dni = '00000000'">
+
+
+        <option
+          [ngValue]="null">
+
+          Seleccione
+
+        </option>
+
+
+        <option value="DENUNCIANTE">
+
+          Denuncia del denunciante
+
+        </option>
+
+
+        <option value="ANONIMA">
+
+          Denunciante anónima
+
+        </option>
+
+
+      </select>
+
+    </div>
+
+
+    <div class="campo">
+
+      <label>
+        SEXO:
+      </label>
+
+
+      <select
+        [(ngModel)]="sexo">
+
+
+        <option
+          [ngValue]="null">
+
+          Seleccione
+
+        </option>
+
+
+        <option value="MASCULINO">
+
+          Masculino
+
+        </option>
+
+
+        <option value="FEMENINO">
+
+          Femenino
+
+        </option>
+
+
+        <option value="NO_DECLARA">
+
+          Prefiero no decirlo
+
+        </option>
+
+
+      </select>
+
+    </div>
+
+  </div>
+
+
+  <!-- ============================================ -->
+  <!-- DETALLE -->
+  <!-- ============================================ -->
+
+  <div class="campo campo-textarea">
+
+    <label>
+      DETALLE:
+    </label>
+
+
+    <textarea
+      [(ngModel)]="detalle"
+      rows="4"
+      placeholder="Ingrese el detalle de la denuncia">
+    </textarea>
+
+  </div>
+
+
+  <!-- ============================================ -->
+  <!-- DETALLE OTROS -->
+  <!-- ============================================ -->
+
+  <div class="campo campo-textarea">
+
+    <label>
+      DETALLE (OTROS):
+    </label>
+
+
+    <textarea
+      [(ngModel)]="detalleOtros"
+      rows="4"
+      placeholder="Ingrese información adicional">
+    </textarea>
+
+  </div>
+
+
+  <!-- ============================================ -->
+  <!-- DOCUMENTOS PDF -->
+  <!-- ============================================ -->
+
+  <div class="adjuntos">
+
+
+    <div class="adjuntos-cabecera">
+
+
+      <div>
+
+        <strong>
+          DOCUMENTOS ADJUNTOS
+        </strong>
+
+
+        <p>
+
+          Solo se permiten archivos PDF.
+          Máximo 5 archivos de 10 MB cada uno.
+
+        </p>
+
+      </div>
+
+
+      <input #inputPdf type="file" accept="application/pdf,.pdf" multiple
+        aria-label="Adjuntar PDF de Integridad" [disabled]="guardando || archivos.length >= maxArchivos"
+        (change)="seleccionarArchivos($event)">
+
+    </div>
+
+
+    <!-- ======================================== -->
+    <!-- LISTA PDF -->
+    <!-- ======================================== -->
+
+    <div
+      class="lista-pdfs"
+      *ngIf="archivos.length > 0">
+
+
+      <div
+        class="pdf-item"
+        *ngFor="
+          let archivo of archivos;
+          let i = index
+        ">
+
+
+        <div class="pdf-info">
+
+
+          <div class="pdf-icono">
+
+            PDF
+
+          </div>
+
+
+          <div class="pdf-datos">
+
+
+            <strong>
+
+              {{ archivo.name }}
+
+            </strong>
+
+
+            <span>
+
+              {{ obtenerTamanoArchivo(archivo.size) }}
+
+            </span>
+
+
+          </div>
+
+        </div>
+
+
+        <button 
+          type="button"
+          class="btn-eliminar-pdf" [disabled]="guardando"
+          title="Eliminar PDF"
+          (click)="eliminarArchivo(i)">
+
+          🗑
+
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================== -->
+    <!-- SIN PDF -->
+    <!-- ======================================== -->
+
+    <div
+      class="sin-pdfs"
+      *ngIf="archivos.length === 0">
+
+
+      <div class="sin-pdf-icono">
+
+        📄
+
+      </div>
+
+
+      <span>
+
+        No se han agregado documentos PDF
+
+      </span>
+
+    </div>
+
+
+    <div class="contador-pdfs">
+
+      {{ archivos.length }}
+      /
+      {{ maxArchivos }}
+      PDF agregados
+
+    </div>
+
+  </div>
+
+
+  <!-- ============================================ -->
+  <!-- BOTONES -->
+  <!-- ============================================ -->
+
+  <div class="acciones">
+
+
+    <button
+      type="button"
+      class="btn-salir" [disabled]="guardando"
+      (click)="limpiarFormulario()">
+
+      Cancelar
+
+    </button>
+
+
+    <button
+      type="button"
+      class="btn-guardar"
+      [disabled]="guardando || asignacionInvalida"
+      (click)="guardar()">
+
+      {{ guardando ? 'Guardando...' : 'Guardar' }}
+
+    </button>
+
+  </div>
+
+</div>

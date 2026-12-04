@@ -1,0 +1,49 @@
+<div class="trazabilidad-overlay" (click)="cerrar.emit()">
+  <section class="trazabilidad-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-trazabilidad" (click)="$event.stopPropagation()">
+    <header class="trazabilidad-header">
+      <div><h2 id="titulo-trazabilidad">TRAZABILIDAD DEL EXPEDIENTE</h2><p>{{ cinv || 'Consultando expediente…' }}</p></div>
+      <button type="button" class="btn-cerrar" aria-label="Cerrar trazabilidad" (click)="cerrar.emit()">✕</button>
+    </header>
+    <main class="trazabilidad-body">
+      <p class="estado-cargando" *ngIf="cargando" role="status">Cargando trazabilidad…</p>
+      <p class="estado-error" *ngIf="error" role="alert">{{ error }}</p>
+      <p *ngFor="let aviso of avisos" role="status">{{ aviso }}</p>
+      <p class="sin-movimientos" *ngIf="!cargando && !error && !movimientos.length">No hay eventos registrados.</p>
+      <section class="resumen-recorrido" *ngIf="!cargando && !error && movimientos.length" aria-label="Resumen del recorrido">
+        <div><span>PLAZO REGISTRADO</span><strong>{{ plazoActual ? plazoActual.cantidadDias + ' días' : 'Sin plazo registrado' }}</strong><small *ngIf="plazoActual">{{ plazoActual.fechaInicio | date:'dd/MM/yyyy' }} → {{ plazoActual.fechaFin | date:'dd/MM/yyyy' }}</small></div>
+        <div><span>ÚLTIMO ENVÍO</span><strong>{{ ultimoEnvio?.recorrido || 'Sin envío registrado' }}</strong><small *ngIf="ultimoEnvio?.fechaMovimiento">{{ ultimoEnvio.fechaMovimiento | date:'dd/MM/yyyy HH:mm' }}</small></div>
+        <div><span>SITUACIÓN ACTUAL</span><strong>{{ nivelActual ? 'Nivel ' + nivelActual : 'Nivel no registrado' }}</strong><small>{{ faseActual }}</small></div>
+      </section>
+      <section class="recorrido" *ngIf="movimientos.length" aria-label="Hitos del expediente">
+        <div class="recorrido-encabezado"><h3>Recorrido del expediente</h3><span>Del registro al último movimiento</span></div>
+        <ol class="linea-trazabilidad">
+          <li class="movimiento" *ngFor="let movimiento of movimientos; let i = index" [attr.data-etapa]="movimiento.clase">
+            <div class="fecha-movimiento">
+              <strong>{{ movimiento.fechaMovimiento ? (movimiento.fechaMovimiento | date:'dd/MM/yyyy') : 'Sin fecha' }}</strong>
+              <span>{{ movimiento.fechaMovimiento | date:'HH:mm' }}</span>
+            </div>
+            <span class="numero-movimiento" aria-hidden="true">{{ i + 1 }}</span>
+            <article class="tarjeta-movimiento">
+              <header class="tarjeta-header">
+                <div class="titulo-movimiento"><span class="etiqueta-etapa">{{ movimiento.etiqueta }}</span><h4>{{ movimiento.titulo }}</h4></div>
+                <span class="recorrido-niveles" *ngIf="movimiento.recorrido">{{ movimiento.recorrido }}</span>
+              </header>
+              <div class="ruta-inspectorias" *ngIf="movimiento.origenVisual || movimiento.destinoVisual">
+                <div *ngIf="movimiento.origenVisual && movimiento.origenVisual !== 'No registrado'"><span>DESDE</span><p>{{ movimiento.origenVisual }}</p></div>
+                <div *ngIf="movimiento.destinoVisual && movimiento.destinoVisual !== 'No registrado'"><span>HACIA</span><p>{{ movimiento.destinoVisual }}</p></div>
+              </div>
+              <p class="investigacion-hito" *ngIf="movimiento.clase === 'investigacion'"><strong>Inspectoría responsable:</strong> {{ movimiento.origenVisual }}<br>El expediente permanece en esta inspectoría mientras se prepara el informe.</p>
+              <p class="sustento-hito" *ngIf="movimiento.observacion"><strong>Observación:</strong> {{ movimiento.observacion }}</p>
+              <div class="plazo-hito" *ngIf="movimiento.plazo as p">
+                <span><strong>Inicio:</strong> {{ p.fechaInicio | date:'dd/MM/yyyy' }}</span>
+                <span><strong>Fin:</strong> {{ p.fechaFin | date:'dd/MM/yyyy' }}</span>
+                <span class="duracion-plazo">{{ p.cantidadDias }} días</span>
+              </div>
+              <p class="responsable-hito" *ngIf="movimiento.usuario">Registrado por {{ movimiento.usuario }}</p>
+            </article>
+          </li>
+        </ol>
+      </section>
+    </main>
+  </section>
+</div>

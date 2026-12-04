@@ -1,0 +1,393 @@
+<div class="registrar-page">
+
+  <div class="registrar-card">
+
+
+    <!-- ============================= -->
+    <!-- CABECERA -->
+    <!-- ============================= -->
+
+    <div class="titulo-container">
+
+      <div class="titulo-icono">
+        📄
+      </div>
+
+      <div>
+
+        <h2>
+          LISTADO DE DOCUMENTOS REGISTRADOS
+        </h2>
+
+        <p>
+          QRD Nivel 3 · Gestión y consulta de documentos registrados
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- TOOLBAR -->
+    <!-- ============================= -->
+
+    <div class="toolbar-documentos">
+
+      <div class="buscador">
+
+        <input
+          type="text"
+          [(ngModel)]="search"
+          (input)="buscarDocumentos()"
+          placeholder="Buscador dinámico..."
+        />
+
+
+        <button
+          *ngIf="search"
+          type="button"
+          class="btn-limpiar"
+          (click)="limpiarBusqueda()"
+        >
+          ✕
+        </button>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="btn-nuevo"
+        (click)="nuevoDocumento()"
+       disabled title="El recorrido de presentación comienza con el registro en QRD Nivel 2">
+        ＋ Registro disponible en Nivel 2
+      </button>
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- TABLA -->
+    <!-- ============================= -->
+
+    <div class="tabla-wrapper">
+
+      <table class="documentos-table">
+
+        <thead>
+
+          <tr>
+
+            <th>
+              CINV
+            </th>
+
+            <th>
+              CATEGORÍA
+            </th>
+
+            <th>
+              DOCUMENTO
+            </th>
+
+            <th>
+              N° DOC
+            </th>
+
+            <th>
+              ASUNTO
+            </th>
+
+            <th>
+              FECHA REGISTRO
+            </th>
+
+            <th>
+              ESTADO
+            </th>
+
+            <th>
+              ACCIONES
+            </th>
+
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+
+          <!-- ============================= -->
+          <!-- DOCUMENTOS -->
+          <!-- ============================= -->
+
+          <tr
+            *ngFor="let doc of documentos"
+          >
+
+
+            <td>
+              {{ doc.cinv }}
+            </td>
+
+
+            <td>
+
+              <strong class="categoria-qrd">
+                {{ doc.categoriaQrd }}
+              </strong>
+
+            </td>
+
+
+            <td>
+              {{ doc.documento }}
+            </td>
+
+
+            <td>
+              {{ doc.nroDocumento }}
+            </td>
+
+
+            <td>
+              {{ doc.asunto }}
+            </td>
+
+
+            <td>
+              {{
+                doc.fechaRegistro
+                  | date:'dd/MM/yyyy'
+              }}
+            </td>
+
+
+            <td>
+
+              <span
+                class="estado-badge estado-registrado"
+              >
+                REGISTRADO
+              </span>
+
+            </td>
+
+
+            <td>
+
+              <div class="acciones">
+
+
+                <!-- VER -->
+
+                <button
+                  type="button"
+                  class="btn-accion btn-ver"
+                  title="Ver caso"
+                  (click)="verCaso(doc)"
+                >
+                  👁
+                </button>
+
+
+                <!-- EDITAR -->
+
+                <button
+                  type="button"
+                  class="btn-accion btn-editar"
+                  title="Editar"
+                  (click)="editarDocumento(doc)"
+                 [disabled]="!localCanWrite(doc)">
+                  ✎
+                </button>
+
+
+                <!-- ELIMINAR -->
+
+                <button 
+                  type="button"
+                  class="btn-accion btn-eliminar"
+                  (click)="eliminarDocumento(doc)" [disabled]="true" title="Los registros y documentos guardados se conservan; eliminación y archivo no están habilitados.">
+                  🗑
+                </button>
+
+
+              </div>
+
+            </td>
+
+          </tr>
+
+
+          <!-- ============================= -->
+          <!-- SIN DOCUMENTOS -->
+          <!-- ============================= -->
+
+          <tr
+            *ngIf="documentos.length === 0"
+          >
+
+            <td
+              colspan="8"
+              class="sin-documentos"
+            >
+
+              <div class="sin-icono">
+                📁
+              </div>
+
+
+              <h3>
+                No se encontraron documentos
+              </h3>
+
+
+              <p>
+                No hay documentos registrados en QRD Nivel 3.
+                Haz clic en "Nuevo Documento" para comenzar.
+              </p>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ================================================== -->
+<!-- NUEVO DOCUMENTO QRD3 -->
+<!-- ================================================== -->
+
+<div
+  class="modal-overlay"
+  *ngIf="mostrarModalNuevo"
+  (click)="cerrarNuevoDocumento()"
+>
+
+  <div
+    class="modal-nuevo-documento"
+    (click)="$event.stopPropagation()"
+  >
+
+
+    <div class="modal-header">
+
+      <div class="modal-title">
+
+        <div class="modal-title-icon">
+          📄
+        </div>
+
+
+        <div>
+
+          <h2>
+            REGISTRAR NUEVO DOCUMENTO
+          </h2>
+
+          <p>
+            QRD Nivel 3 · Ingrese la información del documento
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="modal-close"
+        (click)="cerrarNuevoDocumento()"
+        title="Cerrar"
+      >
+        ✕
+      </button>
+
+    </div>
+
+
+    <div class="modal-body">
+
+      <app-nuevo-documento-qrd3
+
+        (documentoRegistrado)="
+          documentoRegistrado($event)
+        "
+
+        (cerrarModal)="
+          cerrarNuevoDocumento()
+        "
+
+      >
+      </app-nuevo-documento-qrd3>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ================================================== -->
+<!-- VER CASO QRD3 -->
+<!-- ================================================== -->
+
+<app-ver-caso-qrd3
+
+  *ngIf="
+    mostrarVerCaso &&
+    documentoSeleccionado
+  "
+
+  [expediente]="
+    documentoSeleccionado
+  "
+
+  (cerrar)="
+    cerrarVerCaso()
+  "
+
+  (enviarQr2)="
+    enviarAQr2($event)
+  "
+
+>
+</app-ver-caso-qrd3>
+
+
+<!-- ================================================== -->
+<!-- EDITAR QRD3 -->
+<!-- ================================================== -->
+
+<app-editar-documento-qrd3
+
+  *ngIf="
+    mostrarEditar &&
+    documentoEditar
+  "
+
+  [expediente]="
+    documentoEditar
+  "
+
+  (cerrar)="
+    cerrarEditar()
+  "
+
+  (actualizado)="
+    documentoActualizado($event)
+  "
+
+>
+</app-editar-documento-qrd3>

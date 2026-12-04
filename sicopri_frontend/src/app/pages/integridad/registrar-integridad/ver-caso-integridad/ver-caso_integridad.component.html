@@ -1,0 +1,548 @@
+<div class="overlay-caso">
+
+  <div class="modal-caso" role="dialog" aria-modal="true" aria-label="Información de caso aperturado">
+
+    <!-- ================================================= -->
+    <!-- CABECERA -->
+    <!-- ================================================= -->
+
+    <div class="cabecera-caso">
+
+      <div class="cabecera-centro">
+
+        <h2>
+          INFORMACIÓN DE CASO APERTURADO
+        </h2>
+
+        <span *ngIf="detalle?.cinv">
+          {{ detalle.cinv }}
+        </span>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="btn-cerrar-x"
+        (click)="salir()">
+
+        ×
+
+      </button>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- CUERPO -->
+    <!-- ================================================= -->
+
+    <div class="layout-caso">
+
+
+      <!-- ================================================= -->
+      <!-- PARTE IZQUIERDA -->
+      <!-- ================================================= -->
+
+      <div class="contenido-principal">
+
+
+        <!-- ================================================= -->
+        <!-- TABS -->
+        <!-- ================================================= -->
+
+        <div class="tabs-caso">
+
+
+
+          <!-- DOC REGISTRADO -->
+
+          <button
+            type="button"
+            class="tab-btn"
+            [class.activo]="tabActivo === 'registrado'"
+            (click)="cambiarTab('registrado')">
+
+            <span class="numero-tab">
+              1
+            </span>
+
+            <span>
+              DOC REGISTRADO
+            </span>
+
+          </button>
+
+
+          <!-- DOC ADJUNTO -->
+
+          <button
+            type="button"
+            class="tab-btn"
+            [class.activo]="tabActivo === 'adjunto'"
+            (click)="cambiarTab('adjunto')">
+
+            <span class="numero-tab">
+              2
+            </span>
+
+            <span>
+              DOC ADJUNTO
+            </span>
+
+
+            <span
+              class="contador-pdf"
+              *ngIf="archivos.length > 0">
+
+              {{ archivos.length }}
+
+            </span>
+
+          </button>
+
+          <button type="button" class="tab-btn"
+                  [class.activo]="tabActivo === 'seguimiento'" (click)="cambiarTab('seguimiento')">
+            <span class="numero-tab">3</span><span>SEGUIMIENTO</span>
+          </button>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- DOC REGISTRADO -->
+        <!-- ================================================= -->
+
+        <div class="contenido-tab catalogo-inspectorias contenido-seguimiento"
+             *ngIf="tabActivo === 'seguimiento'">
+          <p *ngIf="!gestion && !errorGestion" role="status">Cargando seguimiento…</p>
+          <p *ngIf="errorGestion" class="mensaje-error" role="alert">{{ errorGestion }}</p>
+          <p *ngIf="mensajeGestion" role="status">{{ mensajeGestion }}</p>
+          <ng-container *ngIf="gestion">
+          <button type="button" class="btn-observar" *ngIf="gestion.puedeObservarOriginal" (click)="revisionInicialAbierta = true" [disabled]="guardandoGestion">REVISAR / OBSERVAR DOCUMENTO</button>
+          <button type="button" class="btn-respuesta" *ngIf="gestion.puedeSubsanarOriginal" (click)="revisionInicialAbierta = true" [disabled]="guardandoGestion">SUBSANAR / REENVIAR DOCUMENTO</button>
+          <button type="button" class="btn-observar" *ngIf="gestion.puedeTrasladarObservacion" (click)="abrirRespuestas()" [disabled]="guardandoGestion">REVISAR / TRASLADAR OBSERVACIÓN A NIVEL 4</button>
+            <div class="seguimiento-cabecera">
+              <div>
+                <h3>SEGUIMIENTO</h3>
+                <p [class.seguimiento-ok]="gestion.plazo">{{ gestion.plazo ? 'Seguimiento registrado' : 'Sin registrar' }}</p>
+              </div>
+            </div>
+            <div class="form-seguimiento" aria-label="Plazo de Integridad">
+              <div class="campo-seguimiento">
+                <label for="seguimiento-empieza">EMPIEZA</label>
+                <input id="seguimiento-empieza" type="date" [(ngModel)]="fechaInicioPlazo" [readonly]="!editandoPlazo || !puedeEditarPlazo">
+              </div>
+              <div class="campo-seguimiento">
+                <label for="seguimiento-termina">TERMINA</label>
+                <input id="seguimiento-termina" type="date" [(ngModel)]="fechaFinPlazo" [readonly]="!editandoPlazo || !puedeEditarPlazo">
+              </div>
+              <div class="campo-seguimiento">
+                <label for="seguimiento-dias">CANTIDAD DE DÍAS</label>
+                <input id="seguimiento-dias" readonly [value]="editandoPlazo ? (diasPlazo ?? '') : (gestion.plazo?.cantidadDias ?? '')">
+              </div>
+              <div class="acciones-plazo" *ngIf="puedeEditarPlazo || guardandoGestion">
+                <ng-container *ngIf="editandoPlazo; else editarPlazoGuardado">
+                  <button type="button" class="btn-guardar-plazo" (click)="guardarPlazo()" [disabled]="!puedeEditarPlazo || diasPlazo === null">GUARDAR</button>
+                  <button type="button" class="btn-cancelar-plazo" (click)="cancelarPlazo()" [disabled]="guardandoGestion">CANCELAR</button>
+                </ng-container>
+                <ng-template #editarPlazoGuardado><button type="button" class="btn-editar-plazo" (click)="editarPlazo()" [disabled]="!puedeEditarPlazo">EDITAR</button></ng-template>
+              </div>
+            </div>
+            <p class="validacion-plazo" *ngIf="editandoPlazo && fechaInicioPlazo && fechaFinPlazo && diasPlazo === null" role="alert">La fecha de término debe ser igual o posterior al inicio.</p>
+            <button type="button" class="btn-trazabilidad" (click)="trazabilidadAbierta = true">SEGUIMIENTO — VER TRAZABILIDAD <span aria-hidden="true">›</span></button>
+          </ng-container>
+        </div>
+
+
+        <div
+          class="contenido-tab"
+          *ngIf="tabActivo === 'registrado'">
+
+
+          <!-- CARGANDO -->
+
+          <div
+            class="estado-carga"
+            *ngIf="cargandoDetalle">
+
+            <div class="spinner"></div>
+
+            <span>
+              Cargando información...
+            </span>
+
+          </div>
+
+
+          <!-- ERROR -->
+
+          <div
+            class="mensaje-error"
+            *ngIf="
+              !cargandoDetalle &&
+              errorDetalle
+            ">
+
+            {{ errorDetalle }}
+
+          </div>
+
+
+          <!-- ================================================= -->
+          <!-- DATOS DE INTEGRIDAD -->
+          <!-- ================================================= -->
+
+          <div
+            class="form-datos"
+            *ngIf="
+              !cargandoDetalle &&
+              !errorDetalle &&
+              detalle
+            ">
+
+
+            <div class="fila-datos fila-documento">
+              <div class="campo"><label>CATEGORÍA</label><div class="valor">INTEGRIDAD</div></div>
+              <div class="campo"><label>TIPO DE DOCUMENTO</label><div class="valor">{{ mostrarValor(detalle.tipoDocumento) }}</div></div>
+              <div class="campo"><label>N° DE DOCUMENTO</label><div class="valor">{{ mostrarValor(detalle.nroDocumento) }}</div></div>
+              <div class="campo"><label>FECHA DE REGISTRO</label><div class="valor">{{ detalle.fechaRegistro ? (detalle.fechaRegistro | date:'dd/MM/yyyy HH:mm') : '-' }}</div></div>
+            </div>
+            <div class="fila-datos">
+              <div class="campo"><label>N° DNI</label><div class="valor">{{ mostrarValor(detalle.dni) }}</div></div>
+              <div class="campo"><label>CORREO ELECTRÓNICO</label><div class="valor">{{ mostrarValor(detalle.correo) }}</div></div>
+              <div class="campo"><label>TELÉFONO</label><div class="valor">{{ mostrarValor(detalle.telefono) }}</div></div>
+            </div>
+            <div class="fila-datos">
+              <div class="campo"><label>NÚCLEO</label><div class="valor">{{ detalle.nombreNucleo || detalle.idNucleo || 'No consignado' }}</div></div>
+              <div class="campo"><label>GRAN UNIDAD</label><div class="valor">{{ detalle.nombreBrigada || detalle.idBrigada || 'No consignada' }}</div></div>
+              <div class="campo"><label>UNIDAD</label><div class="valor">{{ detalle.nombreUnidad || detalle.idUnidad || 'No consignada' }}</div></div>
+            </div>
+            <div class="fila-datos fila-inspectoria" *ngIf="gestion">
+              <div class="campo"><label>NÚCLEO IG</label><div class="valor">{{ nombreNucleoIg }}</div></div>
+              <div class="campo"><label>IG</label><div class="valor">{{ gestion.responsable?.nombre || 'Sin asignar' }}</div></div>
+              <div class="campo"><label>NIVEL DE INSPECTORÍA</label><div class="valor">{{ gestion.responsable ? 'Nivel ' + gestion.responsable.nivel : 'Sin asignar' }}</div></div>
+            </div>
+            <div class="campo campo-doble"><label>MOTIVO DE LA DENUNCIA</label><div class="valor">{{ obtenerMotivoCompleto(detalle.motivoDenuncia) }}</div></div>
+            <div class="campo"><label>FECHA DE ACTO DE CORRUPCIÓN</label><div class="valor">{{ detalle.fechaActoCorrupcion ? (detalle.fechaActoCorrupcion | date:'dd/MM/yyyy') : '-' }}</div></div>
+            <div class="campo"><label>MEDIDAS DE PROTECCIÓN</label><div class="valor">{{ mostrarValor(detalle.medidaProteccion) }}</div></div>
+            <div class="campo"><label>IDENTIFICACIÓN DEL DENUNCIANTE</label><div class="valor">{{ mostrarValor(detalle.identificacion) }}</div></div>
+            <div class="campo"><label>SEXO</label><div class="valor">{{ mostrarValor(detalle.sexo) }}</div></div>
+            <div class="campo campo-completo"><label>DETALLE</label><div class="valor valor-textarea">{{ mostrarValor(detalle.detalle) }}</div></div>
+            <div class="campo campo-completo" *ngIf="detalle.detalleOtros"><label>DETALLE (OTROS)</label><div class="valor valor-textarea">{{ mostrarValor(detalle.detalleOtros) }}</div></div>
+
+
+          </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- DOCUMENTOS ADJUNTOS -->
+        <!-- ================================================= -->
+
+        <div
+          class="contenido-tab contenido-pdf"
+          *ngIf="tabActivo === 'adjunto'">
+
+
+          <!-- CARGANDO -->
+
+          <div
+            class="estado-carga"
+            *ngIf="cargandoArchivos">
+
+            <div class="spinner"></div>
+
+            <span>
+              Cargando documentos...
+            </span>
+
+          </div>
+
+
+          <!-- ERROR -->
+
+          <div
+            class="mensaje-error"
+            *ngIf="
+              !cargandoArchivos &&
+              errorArchivos
+            ">
+
+            {{ errorArchivos }}
+
+          </div>
+
+
+          <!-- SIN DOCUMENTOS -->
+
+          <div
+            class="sin-archivos"
+            *ngIf="
+              !cargandoArchivos &&
+              !errorArchivos &&
+              archivos.length === 0
+            ">
+
+            <div class="pdf-vacio-icono">
+              PDF
+            </div>
+
+            <strong>
+              No existen documentos adjuntos
+            </strong>
+
+          </div>
+
+
+          <!-- ================================================= -->
+          <!-- CON DOCUMENTOS -->
+          <!-- ================================================= -->
+
+          <div
+            class="documentos-layout"
+            *ngIf="
+              !cargandoArchivos &&
+              !errorArchivos &&
+              archivos.length > 0
+            ">
+
+
+            <!-- ================================================= -->
+            <!-- LISTA IZQUIERDA -->
+            <!-- ================================================= -->
+
+            <div class="lista-documentos">
+
+
+              <div class="lista-documentos-header">
+
+                DOCUMENTOS ADJUNTOS
+
+              </div>
+
+
+              <button
+                type="button"
+                class="archivo-item"
+                *ngFor="
+                  let archivo of archivos;
+                  let i = index
+                "
+                [class.archivo-activo]="
+                  archivoSeleccionado?.idArchivo ===
+                  archivo.idArchivo
+                "
+                (click)="seleccionarArchivo(archivo)">
+
+
+                <div class="archivo-icono">
+
+                  PDF
+
+                </div>
+
+
+                <div class="archivo-info">
+
+                  <strong>
+                    Documento {{ i + 1 }}
+                  </strong>
+
+                  <span>
+
+                    {{
+                      archivo.nombreArchivo ||
+                      archivo.nombreGuardado ||
+                      'Documento PDF'
+                    }}
+
+                  </span>
+
+                </div>
+
+              </button>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- VISOR PDF -->
+            <!-- ================================================= -->
+
+            <div class="visor-documento">
+
+
+              <div
+                class="visor-header"
+                *ngIf="archivoSeleccionado">
+
+                {{
+                  archivoSeleccionado.nombreArchivo ||
+                  archivoSeleccionado.nombreGuardado ||
+                  'Documento PDF'
+                }}
+
+              </div>
+
+
+              <app-pdf-preview [src]="pdfUrl" *ngIf="pdfUrl"></app-pdf-preview>
+
+
+              <div
+                class="visor-vacio"
+                *ngIf="!pdfUrl">
+
+                Seleccione un documento.
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ================================================= -->
+      <!-- ACCIONES -->
+      <!-- ================================================= -->
+
+      <aside class="panel-acciones">
+        <ng-container *ngIf="tabActivo !== 'seguimiento'">
+          <p *ngIf="errorGestion" class="mensaje-error" role="alert">{{ errorGestion }}</p>
+          <p *ngIf="mensajeGestion" class="mensaje-gestion" role="status">{{ mensajeGestion }}</p>
+        </ng-container>
+
+
+        <div class="acciones-titulo">
+
+          ACCIONES
+
+        </div>
+
+
+        <button
+          type="button"
+          class="btn-enviar"
+          *ngIf="esIntegridadNivel2"
+          [disabled]="!puedeEnviar || !motivoEnvio.trim()"
+          (click)="enviarANivel3()">
+
+          ⇧
+
+          <span>
+            ENVIAR A INSPECTORÍA
+            INTEGRIDAD NIVEL 3
+          </span>
+
+        </button>
+
+
+        <ng-container *ngIf="gestion">
+          <button type="button" class="btn-observar" *ngIf="gestion.puedeObservarOriginal" (click)="revisionInicialAbierta = true" [disabled]="guardandoGestion">REVISAR / OBSERVAR DOCUMENTO</button>
+          <button type="button" class="btn-respuesta" *ngIf="gestion.puedeSubsanarOriginal" (click)="revisionInicialAbierta = true" [disabled]="guardandoGestion">SUBSANAR / REENVIAR DOCUMENTO</button>
+          <button type="button" class="btn-observar" *ngIf="gestion.puedeTrasladarObservacion" (click)="abrirRespuestas()" [disabled]="guardandoGestion">REVISAR / TRASLADAR OBSERVACIÓN A NIVEL 4</button>
+          <button type="button" class="btn-enviar" *ngIf="gestion.puedeEnviarNivel4"
+                  (click)="enviarANivel4()" [disabled]="guardandoGestion || !motivoEnvioN4.trim()">
+            ⇧ <span>ENVIAR A INSPECTORÍA INTEGRIDAD NIVEL 4</span>
+          </button>
+          <button type="button" class="btn-respuesta" *ngIf="gestion.puedeConsultarRespuestas && gestion.puedeGuardarRespuesta"
+                  (click)="abrirRespuestas()" [disabled]="guardandoGestion" [attr.aria-expanded]="respuestasAbiertas">
+            DAR RESPUESTA
+          </button>
+          <button type="button" class="btn-remitir" *ngIf="gestion.puedeConsultarRespuestas && gestion.puedeRemitirRespuesta"
+                  (click)="abrirRespuestas()" [disabled]="guardandoGestion" [attr.aria-expanded]="respuestasAbiertas">
+            REMITIR RESPUESTAS N4 A IGE
+          </button>
+          <button type="button" class="btn-observar" *ngIf="gestion.puedeConsultarRespuestas && gestion.puedeObservarRespuesta"
+                  (click)="abrirRespuestas()" [disabled]="guardandoGestion" [attr.aria-expanded]="respuestasAbiertas">
+            REVISAR / OBSERVAR RESPUESTA
+          </button>
+          <button type="button" class="btn-respuesta"
+                  *ngIf="gestion.puedeConsultarRespuestas && !gestion.puedeGuardarRespuesta && !gestion.puedeRemitirRespuesta && !gestion.puedeObservarRespuesta && !gestion.puedeTrasladarObservacion"
+                  (click)="abrirRespuestas()" [disabled]="guardandoGestion">CONSULTAR RESPUESTAS</button>
+        </ng-container>
+
+
+        <p *ngIf="gestion?.investigacionIniciada" class="mensaje-gestion">Investigación iniciada</p>
+        <button type="button" class="btn-enviar" *ngIf="gestion?.puedeInvestigar" [disabled]="guardandoGestion" (click)="abrirActuacion('investigacion')">DERIVADO A INVESTIGACIÓN</button>
+        <button type="button" class="btn-enviar" *ngIf="gestion?.puedeConcluir" [disabled]="guardandoGestion" (click)="abrirActuacion('conclusion')">CONCLUIR EXPEDIENTE</button>
+        <button type="button" class="btn-observar" *ngIf="gestion?.puedeArchivar" [disabled]="guardandoGestion" (click)="abrirActuacion('archivo')">ARCHIVAR EXPEDIENTE</button>
+        <button
+          type="button"
+          class="btn-salir"
+          (click)="salir()">
+
+          ↩
+
+          <span>
+            SALIR
+          </span>
+
+        </button>
+
+        <div class="indicaciones-seguimiento" *ngIf="gestion">
+          <div *ngIf="esIntegridadNivel2 && gestion.puedePreparar">
+            <label for="motivo-envio">MOTIVO / INDICACIONES DE ENVÍO A NIVEL 3</label>
+            <textarea id="motivo-envio" [(ngModel)]="motivoEnvio" maxlength="1000" rows="5"
+                      [disabled]="!gestion.puedePreparar || guardandoGestion" placeholder="Escriba el motivo del envío..."></textarea>
+          </div>
+          <div *ngIf="gestion.puedeEnviarNivel4">
+            <p>Destino: {{ gestion.responsable.nombre }}.</p>
+            <label for="motivo-envio-n4">MOTIVO / INDICACIONES DE ENVÍO A NIVEL 4</label>
+            <textarea id="motivo-envio-n4" [(ngModel)]="motivoEnvioN4" maxlength="1000" rows="5"
+                      [disabled]="guardandoGestion" placeholder="Escriba el motivo del envío..."></textarea>
+          </div>
+          <p *ngIf="gestion.puedeGuardarRespuesta || gestion.puedeRemitirRespuesta || gestion.puedeObservarRespuesta">
+            Abra la acción correspondiente para consultar o preparar la respuesta.
+          </p>
+          <p *ngIf="gestion.bloqueoEscritura">{{ gestion.bloqueoEscritura }}</p>
+        </div>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+</div>
+
+<app-trazabilidad-integridad *ngIf="trazabilidadAbierta && gestion" [idExpediente]="gestion.expediente.idExpediente"
+  (cerrar)="trazabilidadAbierta = false"></app-trazabilidad-integridad>
+
+<div class="respuestas-overlay" *ngIf="gestion?.puedeConsultarRespuestas" [hidden]="!respuestasAbiertas">
+  <section class="respuestas-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-respuestas">
+    <header class="respuestas-header">
+      <div><h2 id="titulo-respuestas">{{ gestion.puedeGuardarRespuesta ? 'REGISTRAR RESPUESTA' : 'RESPUESTAS DEL EXPEDIENTE' }}</h2><p>{{ gestion.expediente.cinv }} · Integridad Nivel {{ gestion.nivelAutorRespuesta }}</p></div>
+      <button type="button" aria-label="Cerrar respuestas" (click)="respuestasAbiertas = false" [disabled]="respuestas.ocupado">✕</button>
+    </header>
+    <div class="respuestas-body">
+      <app-respuestas-integridad #respuestas [gestion]="gestion" (cerrar)="respuestasAbiertas = false"
+        (actualizado)="cargarGestion(); cargarMovimientos(); enviado.emit()"></app-respuestas-integridad>
+    </div>
+  </section>
+</div>
+
+<div class="actuacion-overlay" *ngIf="actuacion">
+ <section class="actuacion-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-actuacion">
+  <h2 id="titulo-actuacion">{{ tituloActuacion }}</h2><p>{{ gestion.expediente.cinv }}</p>
+  <p *ngIf="actuacion === 'investigacion'">El expediente permanece en esta inspectoría. Esta acción no envía el informe ni concluye el caso.</p>
+  <p *ngIf="actuacion !== 'investigacion'">Decisión final de IGE. Se conservarán la respuesta N.º {{ gestion.asignacion.idRespuesta }}, sus PDF y el historial. Después solo se permitirá consultar.</p>
+  <label for="motivo-actuacion">{{ actuacion === 'archivo' ? 'JUSTIFICACIÓN DE INSUFICIENCIA DE EVIDENCIAS' : 'MOTIVO / SUSTENTO' }} *</label>
+  <textarea id="motivo-actuacion" rows="5" maxlength="1000" [(ngModel)]="motivoActuacion" [disabled]="guardandoGestion"></textarea>
+  <label *ngIf="actuacion !== 'investigacion'" class="confirmacion-revision"><input type="checkbox" [(ngModel)]="documentosRevisados" [disabled]="guardandoGestion"> He revisado la respuesta vigente y sus documentos PDF; confirmo esta decisión.</label>
+  <p role="alert" class="mensaje-error" *ngIf="errorGestion">{{ errorGestion }}</p>
+  <div class="actuacion-botones"><button type="button" class="btn-salir" (click)="actuacion = null" [disabled]="guardandoGestion">CANCELAR</button><button type="button" class="btn-enviar" (click)="confirmarActuacion()" [disabled]="guardandoGestion || !motivoActuacion.trim() || (actuacion !== 'investigacion' && !documentosRevisados)">{{ guardandoGestion ? 'GUARDANDO…' : 'CONFIRMAR' }}</button></div>
+ </section>
+</div>
+
+<div class="respuestas-overlay" *ngIf="revisionInicialAbierta && gestion">
+ <section class="respuestas-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-revision-inicial">
+  <header class="respuestas-header"><div><h2 id="titulo-revision-inicial">REVISIÓN DEL DOCUMENTO INICIAL</h2><p>{{ gestion.expediente.cinv }} · Nivel {{ gestion.expediente.nivelActual }}</p></div><button type="button" aria-label="Cerrar revisión inicial" (click)="revisionInicialAbierta = false" [disabled]="revision.ocupado">✕</button></header>
+  <div class="respuestas-body"><app-revision-inicial-integridad #revision [gestion]="gestion" [archivos]="archivos" (cerrar)="revisionInicialAbierta = false" (actualizado)="cargarGestion(); cargarArchivos(); cargarMovimientos(); enviado.emit()"></app-revision-inicial-integridad></div>
+ </section>
+</div>

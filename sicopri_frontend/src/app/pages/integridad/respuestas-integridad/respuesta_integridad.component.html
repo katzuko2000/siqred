@@ -1,0 +1,171 @@
+<section *ngIf="gestion" class="respuesta-contenido">
+  <nav class="tabs-respuesta" aria-label="Apartados de la respuesta">
+    <button type="button" [class.activa]="pestanaActiva === 1" [attr.aria-pressed]="pestanaActiva === 1" (click)="pestanaActiva = 1"><span>1</span> INFORME REGISTRADO</button>
+    <button type="button" [class.activa]="pestanaActiva === 2" [attr.aria-pressed]="pestanaActiva === 2" (click)="pestanaActiva = 2"><span>2</span> DOCUMENTOS ADJUNTOS <b *ngIf="informes.length">{{ informes.length }}</b></button>
+  </nav>
+
+  <div class="respuesta-body">
+    <p class="error aviso" role="alert" *ngIf="error">{{ error }}</p>
+    <p class="aviso exito" role="status" *ngIf="mensaje">{{ mensaje }}</p>
+    <p class="aviso" *ngIf="pendiente">La operación está pendiente de confirmación. Consulte el historial o reintente con los mismos datos.</p>
+
+    <div [hidden]="pestanaActiva !== 1">
+      <p class="aviso" *ngIf="gestion.subsanacionPendiente"><strong>OBSERVADO — Pendiente de subsanación.</strong> Revise las observaciones en Documentos adjuntos. Puede corregir el PDF correspondiente o añadir documentos faltantes; se conservan los anteriores y el plazo original.</p>
+      <p class="aviso" *ngIf="gestion.respuestaPendienteRevision">{{ gestion.faseRespuesta }}. Receptora actual: {{ gestion.receptora?.nombre }}.</p>
+      <p *ngIf="gestion.respuestaPendienteRevision && !gestion.puedeRemitirRespuesta && !gestion.puedeObservarRespuesta">Disponible únicamente para consulta.</p>
+
+      <ng-container *ngIf="editable; else resumenInforme">
+        <div class="numero-informe">{{ requiereCorreccion ? 'CORREGIR DOCUMENTO N° ' + documentoCorreccion?.numeroDocumento : 'INFORME N° ' + (informes.length + 1) }}</div>
+        <div class="aviso observacion-seleccionada" *ngIf="observacionEnEdicion() as o">
+          <strong>{{ o.observacion.numeroDocumento ? 'Observación del documento N° ' + o.observacion.numeroDocumento : 'Documento faltante solicitado' }}</strong>
+          <p>Nivel {{ o.nivelObservador }} · {{ o.inspectorObservador }} · {{ o.fecha | date:'dd/MM/yyyy HH:mm' }}</p>
+          <p>{{ o.observacion.motivo }}</p><p class="descripcion">{{ o.observacion.correccion }}</p>
+        </div>
+        <div class="form-grid">
+          <label for="respuesta-nombre">NOMBRE DEL DOCUMENTO *<input id="respuesta-nombre" [(ngModel)]="nombreDocumento" maxlength="255" [disabled]="ocupado || !!pendiente" placeholder="Ej.: Informe de respuesta" /></label>
+          <label for="respuesta-tipo">TIPO DE DOCUMENTO *<select id="respuesta-tipo" [(ngModel)]="tipoDocumento" [disabled]="ocupado || !!pendiente"><option value="">Seleccione tipo</option><option *ngFor="let tipo of tiposDocumento" [value]="tipo">{{ tipo }}</option></select></label>
+          <label>ORIGEN<input readonly [value]="'Inspectoría Integridad - Nivel ' + nivelAutor" [title]="gestion.responsable?.nombre || ''" /></label>
+          <label>DESTINO<input readonly [value]="'Inspectoría Integridad - Nivel ' + nivelDestino" /></label>
+          <label for="respuesta-fecha">FECHA *<input id="respuesta-fecha" type="date" [(ngModel)]="fechaDocumento" [disabled]="ocupado || !!pendiente" /></label>
+          <label *ngIf="requiereCorreccion" for="respuesta-correccion">MOTIVO DE CORRECCIÓN *<input id="respuesta-correccion" [(ngModel)]="motivoCorreccion" maxlength="1000" [disabled]="ocupado || !!pendiente" placeholder="Indique por qué registra una nueva versión..." /></label>
+        </div>
+        <label class="campo-completo" for="respuesta-descripcion">DESCRIPCIÓN DEL DOCUMENTO *
+          <textarea id="respuesta-descripcion" [(ngModel)]="descripcion" maxlength="2000" rows="5" [disabled]="ocupado || !!pendiente" placeholder="Describa el contenido del informe..."></textarea>
+          <small>{{ descripcion.length }}/2000</small>
+        </label>
+        <div class="pdf-carga">
+          <div><strong>ADJUNTAR PDF *</strong><p>Seleccione el informe en formato PDF. Máximo 10 MiB.</p></div>
+          <label class="btn-adjuntar" [class.deshabilitado]="ocupado || !!pendiente" [title]="archivo?.name || 'Seleccionar PDF'">📎 {{ archivo?.name || 'SELECCIONAR PDF' }}
+            <input #archivoRespuesta id="respuesta-pdf" aria-label="Adjuntar PDF de respuesta" type="file" accept="application/pdf,.pdf" (change)="elegir($event)" [disabled]="ocupado || !!pendiente">
+          </label>
+        </div>
+
+      </ng-container>
+
+      <ng-template #resumenInforme>
+        <h3>{{ gestion.autoraRespuesta ? 'INFORME ORIGINAL DE NIVEL 4' : 'RESPUESTA DE INTEGRIDAD NIVEL ' + nivelAutor }}</h3>
+        <div class="form-grid">
+          <label>INSPECTORÍA AUTORA<div class="valor">{{ gestion.autoraRespuesta?.nombre || gestion.responsable?.nombre }}</div></label>
+          <label *ngIf="gestion.remitenteRespuesta">INSPECTORÍA {{ gestion.respuestaRemitida ? 'REMITENTE' : 'COMPETENTE PARA REMITIR' }}<div class="valor">{{ gestion.remitenteRespuesta.nombre }}</div></label>
+          <label *ngIf="vigente">FECHA DE REGISTRO<div class="valor">{{ vigente.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}</div></label>
+        </div>
+        <label class="campo-completo" *ngIf="vigente">DESCRIPCIÓN DEL DOCUMENTO<div class="valor descripcion">{{ vigente.descripcion }}</div></label>
+        <button type="button" class="btn-secundario" (click)="pestanaActiva = 2">VER DOCUMENTOS ADJUNTOS</button>
+      </ng-template>
+
+      <section class="operacion" *ngIf="gestion.puedeRemitirRespuesta">
+        <h3>REMITIR INFORME DE NIVEL 4 A IGE NIVEL 2</h3>
+        <p>Destino: {{ gestion.destinoRemision?.nombre }}. Se conservarán el documento original, su autoría y el plazo inicial.</p>
+        <label class="campo-completo" for="respuesta-remision">MOTIVO DE REMISIÓN *<textarea id="respuesta-remision" [(ngModel)]="motivoRemision" maxlength="1000" rows="3" [disabled]="ocupado || !!pendiente"></textarea></label>
+        <label class="confirmacion"><input id="confirmar-remision" type="checkbox" [(ngModel)]="confirmarRemision" [disabled]="ocupado || !!pendiente"> Confirmo la remisión del informe original de Nivel 4 a IGE</label>
+        <button type="button" class="btn-guardar" (click)="remitir()" [disabled]="ocupado || !confirmarRemision || !motivoRemision.trim() || (pendiente && pendiente.tipo !== 'remitir')">{{ pendiente?.tipo === 'remitir' ? 'REINTENTAR REMISIÓN' : 'REMITIR A IGE NIVEL 2' }}</button>
+      </section>
+
+      <button *ngIf="gestion.puedeObservarRespuesta" class="btn-secundario" type="button" (click)="pestanaActiva = 2">REVISAR Y OBSERVAR DOCUMENTOS</button>
+    </div>
+
+    <div [hidden]="pestanaActiva !== 2">
+      <div class="documentos-cabecera">
+        <div>
+          <h3>INFORMES REGISTRADOS</h3>
+          <p>Los informes que guardes aparecerán aquí inmediatamente.</p>
+        </div>
+        <button type="button" class="btn-nuevo-informe" *ngIf="editable" (click)="nuevoInforme()" [disabled]="ocupado || !!pendiente"
+          title="Agregar un documento sin reemplazar los anteriores">＋ AÑADIR DOCUMENTO</button>
+      </div>
+      <p *ngIf="cargandoDocumentos" role="status" class="aviso">Cargando documentos y observaciones…</p>
+      <div *ngFor="let o of faltantesPendientes" class="aviso faltante">
+        <div><strong>DOCUMENTO FALTANTE · Nivel {{ o.nivelObservador }} · {{ o.inspectorObservador }}</strong><p>{{ o.observacion.motivo }}</p><p>{{ o.observacion.correccion }}</p></div>
+        <button *ngIf="editable" type="button" class="btn-secundario btn-observacion" (click)="nuevoInforme(o)" [disabled]="ocupado || !!pendiente || cargandoDocumentos">ADJUNTAR FALTANTE</button>
+      </div>
+      <div *ngIf="!informes.length && !cargandoDocumentos" class="sin-informes">
+        <div aria-hidden="true">📄</div><strong>Aún no hay informes registrados</strong>
+        <p>{{ editable ? 'Registra el primer informe desde la pestaña anterior.' : 'Este expediente todavía no tiene respuestas guardadas.' }}</p>
+      </div>
+      <div class="tabla-informes" *ngIf="informes.length">
+        <table aria-label="Informes registrados de Integridad">
+          <thead><tr><th scope="col">N°</th><th scope="col">DOCUMENTO</th><th scope="col">TIPO</th><th scope="col">ORIGEN</th><th scope="col">DESTINO</th><th scope="col">FECHA</th><th scope="col">PDF</th><th scope="col">ACCIONES</th></tr></thead>
+          <tbody>
+            <ng-container *ngFor="let d of informes"><tr>
+              <td>{{ d.numeroDocumento }}</td>
+              <td class="documento-informe">
+                <strong>{{ d.nombreDocumento || ('Informe N° ' + d.numeroDocumento) }}</strong>
+                <span class="estado-documento" [class.estado-enviada]="d.estadoDocumento === 'ENVIADA'" [class.estado-sustituida]="d.estadoDocumento === 'SUSTITUIDA'">{{ estadoDe(d) }}</span><small>Versión {{ d.versionDocumento }}</small>
+                <small [title]="d.descripcion">{{ d.descripcion }}</small>
+              </td>
+              <td>{{ d.tipoDocumento || 'INFORME' }}</td>
+              <td>Inspectoría Integridad - Nivel {{ d.nivelOrigen }}</td>
+              <td>Inspectoría Integridad - Nivel {{ d.nivelDestino }}</td>
+              <td class="fecha-informe">{{ (d.fechaDocumento || d.fechaRegistro) | date:'dd/MM/yyyy' }}</td>
+              <td class="archivo-informe"><button type="button" class="enlace-pdf" (click)="pdf(d, true)" [attr.aria-label]="'Descargar PDF ' + (d.idDocumento ? 'documento ' + d.numeroDocumento : 'v' + d.versionDocumento)" [title]="'Descargar ' + d.nombreArchivo">{{ d.nombreArchivo }}</button></td>
+              <td class="fila-acciones">
+                <button type="button" class="btn-ver-pdf" (click)="pdf(d, false)" [attr.aria-label]="'Visualizar PDF ' + (d.idDocumento ? 'documento ' + d.numeroDocumento : 'v' + d.versionDocumento)" title="Visualizar PDF local">📄</button>
+                <button *ngIf="puedeCorregirDocumento(d)" type="button" class="accion-texto" [class.btn-observacion]="!!observacionPendienteDe(d.numeroDocumento)" (click)="corregirInforme(d)" [disabled]="ocupado || !!pendiente || cargandoDocumentos" [attr.aria-label]="'Corregir documento ' + d.numeroDocumento" title="Crear una nueva versión de este documento">Corregir</button>
+                <button *ngIf="gestion.puedeObservarRespuesta" type="button" class="accion-texto" (click)="prepararObservacion(d)" [disabled]="ocupado || !!pendiente || cargandoDocumentos" [attr.aria-label]="'Observar documento ' + d.numeroDocumento">Observar</button>
+                <button type="button" class="accion-texto" (click)="historialAbierto = historialAbierto === d.numeroDocumento ? null : d.numeroDocumento" [attr.aria-expanded]="historialAbierto === d.numeroDocumento" [attr.aria-label]="'Historial y observaciones del documento ' + d.numeroDocumento">Historial<span *ngIf="observacionesDe(d.numeroDocumento).length"> · {{ observacionesDe(d.numeroDocumento).length }} obs.</span></button>
+              </td>
+            </tr>
+            <tr *ngIf="historialAbierto === d.numeroDocumento" class="detalle-fila"><td colspan="8">
+              <h3>DOCUMENTO N° {{ d.numeroDocumento }} · VERSIONES Y OBSERVACIONES</h3>
+              <div *ngFor="let o of observacionesDe(d.numeroDocumento)" class="observacion-documento">
+                <strong>Observado por Nivel {{ o.nivelObservador }} · {{ o.inspectorObservador }}</strong>
+                <small>{{ o.fecha | date:'dd/MM/yyyy HH:mm' }} · {{ o.usuario }} · PDF observado: versión {{ o.archivoObservado?.versionDocumento }}</small>
+                <p>{{ o.observacion.motivo }}</p><p class="descripcion">{{ o.observacion.correccion }}</p>
+                <span>{{ o.subsanacionPresentada ? 'Subsanación registrada; no implica aprobación.' : 'Pendiente de subsanación en esta revisión.' }}</span>
+              </div>
+              <div *ngFor="let v of d.versiones" class="version-documento">
+                <div><strong>Versión {{ v.versionDocumento }} · {{ v.nombreArchivo }}</strong><small>{{ v.fechaRegistro | date:'dd/MM/yyyy HH:mm' }} · {{ v.usuarioRegistro }}</small><p *ngIf="v.motivoCorreccion">{{ v.motivoCorreccion }}</p></div>
+                <button class="btn-secundario" type="button" (click)="pdfVersionDocumento(d, v)">VER PDF V{{ v.versionDocumento }}</button>
+              </div>
+            </td></tr></ng-container>
+          </tbody>
+        </table>
+      </div>
+      <div class="historial-herramientas">
+
+        <button type="button" class="btn-actualizar" (click)="consultar()" [disabled]="ocupado">Actualizar historial</button>
+      </div>
+
+      <section class="operacion" *ngIf="gestion.puedeTrasladarObservacion">
+        <h3>OBSERVACIÓN DE NIVEL 2</h3><p>Traslade los reparos a {{ gestion.responsable?.nombre }} (Nivel 4) para corregir los documentos. Se conserva la observación original de Nivel 2.</p>
+        <label class="campo-completo">INDICACIONES *<textarea [(ngModel)]="motivoRemision" maxlength="1000" [disabled]="ocupado || !!pendiente"></textarea></label>
+        <label class="confirmacion"><input type="checkbox" [(ngModel)]="confirmarRemision" [disabled]="ocupado || !!pendiente">Confirmo el traslado a Nivel 4.</label>
+        <button type="button" class="btn-cancelar" (click)="trasladar()" [disabled]="ocupado || !confirmarRemision || !motivoRemision.trim()">TRASLADAR OBSERVACIÓN A NIVEL 4</button>
+      </section>
+      <section class="operacion" *ngIf="gestion.puedeObservarRespuesta">
+        <div class="documentos-cabecera"><div><h3>OBSERVAR Y DEVOLVER A NIVEL {{ gestion.nivelDevolucionRespuesta || 3 }}</h3><p>Use «Observar» en la fila del PDF que debe corregirse.</p></div><button type="button" class="btn-secundario" (click)="prepararObservacion()" [disabled]="ocupado || !!pendiente || cargandoDocumentos">SOLICITAR DOCUMENTO FALTANTE</button></div>
+        <article *ngFor="let r of reparos; let i = index" class="documento reparo-edicion">
+          <div class="documentos-cabecera"><strong>{{ r.numeroDocumento ? 'Documento N° ' + r.numeroDocumento + ' · ' + r.nombre + ' · v' + r.versionEsperada : 'Documento faltante' }}</strong><button type="button" class="btn-secundario" (click)="quitarReparo(i)" [disabled]="ocupado || !!pendiente" [attr.aria-label]="'Quitar observación ' + (i + 1)">Quitar</button></div>
+          <label class="campo-completo">MOTIVO DE OBSERVACIÓN *<input [(ngModel)]="r.motivo" maxlength="1000" [disabled]="ocupado || !!pendiente"></label>
+          <label class="campo-completo">{{ r.numeroDocumento ? 'CORRECCIÓN REQUERIDA *' : 'DOCUMENTO QUE DEBE ADJUNTARSE *' }}<textarea [(ngModel)]="r.correccion" maxlength="2000" rows="3" [disabled]="ocupado || !!pendiente"></textarea></label>
+        </article>
+        <ng-container *ngIf="reparos.length">
+          <label class="confirmacion"><input id="observacion-confirmar" type="checkbox" [(ngModel)]="confirmarDevolucion" [disabled]="ocupado || !!pendiente"> Confirmo la devolución a Nivel {{ gestion.nivelDevolucionRespuesta || 3 }} con {{ reparos.length }} observación(es)</label>
+          <button type="button" class="btn-cancelar" (click)="observar()" [disabled]="ocupado || cargandoDocumentos || !confirmarDevolucion || !reparosValidos || (pendiente && pendiente.tipo !== 'observar')">{{ pendiente?.tipo === 'observar' ? 'REINTENTAR DEVOLUCIÓN' : 'OBSERVAR Y DEVOLVER A NIVEL ' + (gestion.nivelDevolucionRespuesta || 3) }}</button>
+        </ng-container>
+      </section>
+
+      <section class="operacion" *ngIf="editable && vigente?.estadoDocumento === 'GUARDADA'">
+        <h3>{{ gestion.subsanacionPendiente ? 'ENVIAR SUBSANACIÓN' : 'ENVIAR RESPUESTA' }}</h3>
+        <p>Se enviará la respuesta con {{ informes.length }} documento(s) a Nivel {{ nivelDestino }}.</p><p *ngIf="subsanacionesPendientes" class="aviso">Complete las correcciones y documentos faltantes indicados antes de enviar.</p>
+        <label class="campo-completo" for="respuesta-envio">MOTIVO / INDICACIONES DE ENVÍO *<textarea id="respuesta-envio" [(ngModel)]="motivoEnvio" maxlength="1000" rows="3" [disabled]="ocupado || !!pendiente"></textarea></label>
+        <div class="acciones-formulario"><button type="button" class="btn-guardar" (click)="enviar()" [disabled]="ocupado || cargandoDocumentos || subsanacionesPendientes || !detalle || !motivoEnvio.trim() || (pendiente && pendiente.tipo !== 'enviar')">{{ pendiente?.tipo === 'enviar' ? 'REINTENTAR ENVÍO' : 'ENVIAR RESPUESTA A NIVEL ' + nivelDestino }}</button></div>
+      </section>
+
+      <section *ngIf="gestion.observaciones?.length" class="operacion">
+        <h3>HISTORIAL DE OBSERVACIONES FORMALES</h3>
+        <article *ngFor="let o of gestion.observaciones" class="documento">
+          <strong>Respuesta observada · revisión {{ o.versionDocumento }} · {{ o.motivo }}</strong><p class="descripcion">{{ o.descripcionCorreccion }}</p><small *ngIf="!tieneDetalleObservacion(o.idAsignacion)">Observación general anterior: no identifica un PDF específico.</small>
+          <small>{{ o.fecha | date:'dd/MM/yyyy HH:mm:ss' }} · {{ o.usuario }} · Movimiento {{ o.idMovimiento }}</small>
+          <small>Plazo original: {{ o.idSeguimiento }} · Asignación de devolución: {{ o.idAsignacion }}</small>
+          <div class="acciones-documento"><button type="button" class="btn-secundario" (click)="pdf({ idRespuesta: o.idRespuesta, versionDocumento: o.versionDocumento }, false)">Ver principal de la respuesta observada</button><button type="button" class="btn-secundario" (click)="pdf({ idRespuesta: o.idRespuesta, versionDocumento: o.versionDocumento }, true)">Descargar principal de esa respuesta</button></div>
+        </article>
+      </section>
+    </div>
+  </div>
+        <footer class="acciones-formulario acciones-fijas" *ngIf="pestanaActiva === 1 && editable">
+          <small>Guardar no envía el informe.</small>
+          <button type="button" class="btn-cancelar" (click)="cerrar.emit()" [disabled]="ocupado">CANCELAR</button>
+          <button type="button" class="btn-guardar" (click)="guardar()" [disabled]="ocupado || cargandoDocumentos || (vigente && !detalle) || (pendiente ? pendiente.tipo !== 'guardar' : !metadatosValidos || !archivo || !descripcion.trim() || (requiereCorreccion && !motivoCorreccion.trim()))">{{ ocupado ? 'GUARDANDO...' : pendiente?.tipo === 'guardar' ? 'REINTENTAR GUARDADO' : 'GUARDAR INFORME' }}</button>
+        </footer>
+</section>

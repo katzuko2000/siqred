@@ -1,0 +1,758 @@
+<div
+  class="ver-caso-qr4-overlay"
+  (click)="cerrarModal()"
+>
+
+  <div
+    class="ver-caso-qr4-modal"
+    [class.modal-pdf]="pestanaActiva === 2"
+    (click)="$event.stopPropagation()"
+  >
+
+    <!-- ========================================= -->
+    <!-- HEADER -->
+    <!-- ========================================= -->
+
+    <div class="qr4-header">
+
+      <div class="titulo-caso">
+
+        <h2>
+          INFORMACIÓN DE CASO APERTURADO
+        </h2>
+
+        <span>
+          {{ expediente?.cinv || '-' }}
+        </span>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="btn-cerrar"
+        title="Cerrar"
+        (click)="cerrarModal()"
+      >
+        ✕
+      </button>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- CUERPO GENERAL -->
+    <!-- ========================================= -->
+
+    <div class="estructura-caso">
+
+
+      <!-- ======================================= -->
+      <!-- LADO IZQUIERDO -->
+      <!-- ======================================= -->
+
+      <main class="zona-principal">
+
+
+        <!-- ===================================== -->
+        <!-- PESTAÑAS -->
+        <!-- ===================================== -->
+
+        <div class="tabs-qr4">
+
+
+          <button
+            type="button"
+            [class.activa]="pestanaActiva === 1"
+            (click)="cambiarPestana(1)"
+          >
+
+            <span>
+              1
+            </span>
+
+            DOC REGISTRADO
+
+          </button>
+
+
+          <button
+            type="button"
+            [class.activa]="pestanaActiva === 2"
+            (click)="cambiarPestana(2)"
+          >
+
+            <span>
+              2
+            </span>
+
+            DOC ADJUNTO
+
+
+            <b
+              class="cantidad-adjuntos"
+              *ngIf="
+                archivosCargados &&
+                archivos.length > 0
+              "
+            >
+              {{ archivos.length }}
+            </b>
+
+          </button>
+
+
+          <button
+            type="button"
+            [class.activa]="pestanaActiva === 3"
+            (click)="cambiarPestana(3)"
+            *ngIf="esExpedienteRecibidoDeQrd2()"
+          >
+
+            <span>
+              3
+            </span>
+
+            SEGUIMIENTO
+
+          </button>
+
+        </div>
+
+
+        <!-- ===================================== -->
+        <!-- DOCUMENTO REGISTRADO -->
+        <!-- ===================================== -->
+
+        <div
+          class="contenido-qr4"
+          *ngIf="pestanaActiva === 1"
+        >
+
+
+          <!-- FILA 1 -->
+
+          <div class="grid-qr4 grid-4">
+
+
+            <div class="campo-qr4">
+
+              <label>
+                CATEGORÍA
+              </label>
+
+              <input
+                type="text"
+                [value]="obtenerCategoriaQrd()"
+                readonly
+              >
+
+            </div>
+
+
+            <div class="campo-qr4">
+
+              <label>
+                TIPO DE DOC
+              </label>
+
+              <input
+                type="text"
+                [value]="nombreTipoDocumento || '-'"
+                readonly
+              >
+
+            </div>
+
+
+            <div class="campo-qr4">
+
+              <label>
+                N° DOC
+              </label>
+
+              <input
+                type="text"
+                [value]="expediente?.nroDocumento || '-'"
+                readonly
+              >
+
+            </div>
+
+
+            <div class="campo-qr4">
+
+              <label>
+                FECHA
+              </label>
+
+              <input
+                type="text"
+                [value]="obtenerFechaDocumento()"
+                readonly
+              >
+
+            </div>
+
+          </div>
+
+
+          <!-- TIPIFICACIÓN -->
+
+          <div class="grid-qr4 grid-1">
+
+            <div class="campo-qr4">
+
+              <label>
+                TIPIFICACIÓN
+              </label>
+
+              <input
+                type="text"
+                [value]="nombreTipificacion || '-'"
+                readonly
+              >
+
+            </div>
+
+          </div>
+
+
+          <!-- UBICACIÓN -->
+
+          <div class="grid-qr4 grid-3">
+
+
+            <div class="campo-qr4">
+
+              <label>
+                NÚCLEO
+              </label>
+
+              <input
+                type="text"
+                [value]="nombreNucleo || '-'"
+                readonly
+              >
+
+            </div>
+
+
+            <div class="campo-qr4">
+
+              <label>
+                GRAN UNIDAD
+              </label>
+
+              <input
+                type="text"
+                [value]="nombreBrigada || '-'"
+                readonly
+              >
+
+            </div>
+
+
+            <div class="campo-qr4">
+
+              <label>
+                UNIDAD
+              </label>
+
+              <input
+                type="text"
+                [value]="nombreUnidad || '-'"
+                readonly
+              >
+
+            </div>
+
+          </div>
+
+
+          <!-- INSPECTORÍA -->
+
+          <div class="grid-qr4 grid-2 fila-inspectoria">
+
+
+            <div class="campo-qr4">
+
+              <label>
+                NÚCLEO IG
+              </label>
+
+              <input
+                type="text"
+                [value]="nombreNucleoIg || '-'"
+                readonly
+              >
+
+            </div>
+
+
+            <div class="campo-qr4">
+
+              <label>
+                IG
+              </label>
+
+              <input
+                type="text"
+                [value]="nombreIg || '-'"
+                readonly
+              >
+
+            </div>
+
+          </div>
+
+
+          <div
+            class="campo-qr4 campo-completo"
+            *ngIf="esExpedienteRecibidoDeQrd2()"
+          >
+
+            <label>
+              DESTINO FINAL ASIGNADO POR QRD2
+            </label>
+
+            <input
+              type="text"
+              [value]="obtenerDestinoFinal()"
+              readonly
+            >
+
+          </div>
+
+
+          <!-- ASUNTO -->
+
+          <div class="campo-qr4 campo-completo">
+
+            <label>
+              ASUNTO
+            </label>
+
+            <textarea
+              rows="3"
+              [value]="expediente?.asunto || '-'"
+              readonly
+            ></textarea>
+
+          </div>
+
+
+          <!-- DESCRIPCIÓN -->
+
+          <div class="campo-qr4 campo-completo">
+
+            <label>
+              DESCRIPCIÓN
+            </label>
+
+            <textarea
+              rows="5"
+              [value]="expediente?.descripcion || '-'"
+              readonly
+            ></textarea>
+
+          </div>
+
+        </div>
+
+
+        <!-- ===================================== -->
+        <!-- DOCUMENTOS ADJUNTOS -->
+        <!-- ===================================== -->
+
+        <div
+          class="contenido-qr4 contenido-pdf"
+          *ngIf="pestanaActiva === 2"
+        >
+
+          <div class="pdf-seccion">
+
+
+            <!-- CARGANDO -->
+
+            <div
+              class="estado-archivos"
+              *ngIf="cargandoArchivos"
+            >
+
+              <div class="spinner-archivos"></div>
+
+              <p>
+                Cargando documentos adjuntos...
+              </p>
+
+            </div>
+
+
+            <!-- ERROR -->
+
+            <div
+              class="error-archivos"
+              *ngIf="
+                !cargandoArchivos &&
+                errorArchivos
+              "
+            >
+
+              <div class="error-icono">
+                !
+              </div>
+
+              <strong>
+                No se pudieron cargar los archivos
+              </strong>
+
+              <p>
+                {{ errorArchivos }}
+              </p>
+
+            </div>
+
+
+            <!-- SIN ARCHIVOS -->
+
+            <div
+              class="sin-archivos"
+              *ngIf="
+                !cargandoArchivos &&
+                !errorArchivos &&
+                archivosCargados &&
+                archivos.length === 0
+              "
+            >
+
+              <div class="sin-archivos-icono">
+                📄
+              </div>
+
+              <h3>
+                No hay documentos adjuntos
+              </h3>
+
+              <p>
+                Este expediente no tiene archivos PDF registrados.
+              </p>
+
+            </div>
+
+
+            <!-- CON PDF -->
+
+            <ng-container
+              *ngIf="
+                !cargandoArchivos &&
+                !errorArchivos &&
+                archivos.length > 0
+              "
+            >
+
+
+              <div class="selector-pdfs">
+
+                <button
+                  type="button"
+                  *ngFor="
+                    let archivo of archivos;
+                    let i = index
+                  "
+                  [class.activo]="
+                    archivoSeleccionado?.idArchivo ===
+                    archivo.idArchivo
+                  "
+                  (click)="seleccionarArchivo(archivo)"
+                >
+
+                  <span class="selector-numero">
+                    {{ i + 1 }}
+                  </span>
+
+                  <span class="selector-nombre">
+
+                    {{
+                      archivo.nombreArchivo
+                      ||
+                      archivo.nombreGuardado
+                      ||
+                      ('Documento ' + (i + 1))
+                    }}
+
+                  </span>
+
+                </button>
+
+              </div>
+
+
+              <div class="pdf-visor">
+
+
+                <app-pdf-preview [src]="pdfUrl" *ngIf="
+                    pdfUrl &&
+                    !cargandoPdf
+                  "></app-pdf-preview>
+
+
+                <div
+                  class="pdf-vacio"
+                  *ngIf="cargandoPdf"
+                >
+
+                  <div class="spinner-archivos"></div>
+
+                  <p>
+                    Cargando PDF...
+                  </p>
+
+                </div>
+
+
+                <div
+                  class="pdf-vacio"
+                  *ngIf="
+                    !pdfUrl &&
+                    !cargandoPdf
+                  "
+                >
+
+                  <div class="pdf-vacio-icono">
+                    📄
+                  </div>
+
+                  <p>
+                    Seleccione un documento para visualizarlo.
+                  </p>
+
+                </div>
+
+              </div>
+
+            </ng-container>
+
+          </div>
+
+        </div>
+
+
+        <!-- ===================================== -->
+        <!-- SEGUIMIENTO RECIBIDO DE QRD2 -->
+        <!-- SOLO LECTURA EN QRD4 -->
+        <!-- ===================================== -->
+
+        <div
+          class="contenido-qr4"
+          *ngIf="
+            pestanaActiva === 3 &&
+            esExpedienteRecibidoDeQrd2()
+          "
+        >
+
+          <div class="campo-qr4 campo-completo">
+            <label>SEGUIMIENTO DEL EXPEDIENTE</label>
+
+            <div
+              class="estado-archivos"
+              *ngIf="cargandoSeguimiento"
+            >
+              <div class="spinner-archivos"></div>
+              <p>Cargando seguimiento...</p>
+            </div>
+
+            <div
+              class="error-archivos"
+              *ngIf="!cargandoSeguimiento && errorSeguimiento"
+            >
+              <div class="error-icono">!</div>
+              <strong>No se pudo cargar el seguimiento</strong>
+              <p>{{ errorSeguimiento }}</p>
+            </div>
+
+            <div
+              class="sin-archivos"
+              *ngIf="
+                !cargandoSeguimiento &&
+                !errorSeguimiento &&
+                !seguimientoRegistrado
+              "
+            >
+              <div class="sin-archivos-icono">📋</div>
+              <h3>No registra seguimiento</h3>
+              <p>QRD Nivel 2 no registró fechas de seguimiento.</p>
+            </div>
+          </div>
+
+          <div
+            class="grid-qr4 grid-3"
+            *ngIf="
+              !cargandoSeguimiento &&
+              !errorSeguimiento &&
+              seguimientoRegistrado
+            "
+          >
+
+            <div class="campo-qr4">
+              <label>EMPIEZA</label>
+              <input
+                type="date"
+                [value]="fechaInicioSeguimiento"
+                readonly
+              >
+            </div>
+
+            <div class="campo-qr4">
+              <label>TERMINA</label>
+              <input
+                type="date"
+                [value]="fechaFinSeguimiento"
+                readonly
+              >
+            </div>
+
+            <div class="campo-qr4">
+              <label>CANTIDAD DE DÍAS</label>
+              <input
+                type="number"
+                [value]="cantidadDiasSeguimiento"
+                readonly
+              >
+            </div>
+
+          </div>
+
+        </div>
+
+      </main>
+
+
+      <!-- ======================================= -->
+      <!-- PANEL DERECHO -->
+      <!-- ======================================= -->
+
+      <aside class="panel-lateral">
+
+
+        <!-- ===================================== -->
+        <!-- ACCIONES -->
+        <!-- ===================================== -->
+
+        <div class="acciones-titulo">
+          ACCIONES
+        </div>
+
+        <div class="linea-acciones"></div>
+
+
+        <button
+          type="button"
+          class="btn-enviar-qr3"
+          *ngIf="!soloLectura"
+          [disabled]="guardandoObservacion"
+          (click)="solicitarEnvioQr3()"
+        >
+
+          <span class="icono-accion">
+            ⇧
+          </span>
+
+          ENVIAR A INSPECTORÍA QRD NIVEL 3
+
+        </button>
+
+
+        <button
+          type="button"
+          class="btn-salir"
+          (click)="cerrarModal()"
+        >
+
+          <span class="icono-accion">
+            ↩
+          </span>
+
+          SALIR
+
+        </button>
+
+
+        <!-- ===================================== -->
+        <!-- OBSERVACIÓN -->
+        <!-- ===================================== -->
+
+        <div class="observacion-lateral">
+
+
+          <div class="observacion-titulo">
+
+            OBSERVACIÓN / INDICACIONES
+
+          </div>
+
+
+          <textarea
+            [(ngModel)]="observacionActual"
+            maxlength="2000"
+            placeholder="Escriba una observación o indicación..."
+            (ngModelChange)="cambioObservacion()"
+            [readonly]="soloLectura"
+          ></textarea>
+
+
+          <div class="estado-observacion-lateral">
+
+
+            <div
+              class="estado-observacion guardando"
+              *ngIf="guardandoObservacion"
+            >
+
+              <span class="mini-spinner"></span>
+
+              Guardando...
+
+            </div>
+
+
+            <div
+              class="estado-observacion guardado"
+              *ngIf="
+                observacionGuardada &&
+                !guardandoObservacion
+              "
+            >
+
+              ✓ Guardado
+
+            </div>
+
+
+            <span
+              class="error-observacion"
+              *ngIf="errorObservacion"
+            >
+
+              {{ errorObservacion }}
+
+            </span>
+
+
+            <span class="contador-observacion">
+
+              {{ observacionActual.length }}/2000
+
+            </span>
+
+          </div>
+
+        </div>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+</div>

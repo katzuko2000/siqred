@@ -1,0 +1,709 @@
+<div
+  class="editar-overlay"
+  (click)="cerrarModal()">
+
+
+  <div
+    class="editar-modal"
+    (click)="$event.stopPropagation()">
+
+
+    <!-- ===================================== -->
+    <!-- HEADER -->
+    <!-- ===================================== -->
+
+    <div class="editar-header">
+
+      <div class="header-titulo">
+
+        <div class="header-icono">
+          ✎
+        </div>
+
+
+        <div>
+
+          <h2>
+            EDITAR DOCUMENTO QRD NIVEL 3
+          </h2>
+
+          <p>
+            Modifique la información permitida del expediente
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="btn-cerrar"
+        [disabled]="guardando"
+        (click)="cerrarModal()">
+
+        ✕
+
+      </button>
+
+    </div>
+
+
+    <!-- ===================================== -->
+    <!-- CINV -->
+    <!-- ===================================== -->
+
+    <div class="cinv-info">
+
+      <strong>
+        {{ expediente?.cinv }}
+      </strong>
+
+    </div>
+
+
+    <!-- ===================================== -->
+    <!-- BODY -->
+    <!-- ===================================== -->
+
+    <div class="editar-body">
+
+
+      <!-- =================================== -->
+      <!-- FILA 1 -->
+      <!-- =================================== -->
+
+      <div class="grid grid-3">
+
+
+        <div class="campo">
+
+          <label>
+            CATEGORÍA
+          </label>
+
+
+          <select
+            [(ngModel)]="formulario.idTipoExpediente"
+            (change)="cambiarTipoExpediente()">
+
+
+            <option [ngValue]="null">
+              Seleccione
+            </option>
+
+
+            <option
+              *ngFor="let tipo of tiposExpediente"
+              [ngValue]="tipo.idTipoExpediente">
+
+              {{ tipo.nombre }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="campo">
+
+          <label>
+            TIPO DE DOC
+          </label>
+
+
+          <select
+            [(ngModel)]="formulario.idTipoDocumento"
+            (change)="cambiarTipoDocumento()">
+
+
+            <option [ngValue]="null">
+              Seleccione
+            </option>
+
+
+            <option
+              *ngFor="let tipo of tiposDocumento"
+              [ngValue]="tipo.idTipoDocumento">
+
+              {{ tipo.nombre }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div
+          class="campo campo-otro"
+          *ngIf="esTipoDocumentoOtros()">
+
+          <label>
+            ESPECIFIQUE TIPO DE DOCUMENTO
+          </label>
+
+
+          <input
+            type="text"
+            maxlength="150"
+            [(ngModel)]="formulario.otroTipoDocumento"
+            placeholder="Ej. Memorándum, Acta, Parte...">
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================== -->
+      <!-- FILA 2 -->
+      <!-- =================================== -->
+
+      <div class="grid grid-3">
+
+
+        <div class="campo">
+
+          <label>
+            N° DOC
+          </label>
+
+
+          <input
+            type="text"
+            [(ngModel)]="formulario.nroDocumento"
+            placeholder="Número de documento">
+
+        </div>
+
+
+        <div class="campo">
+
+          <label>
+            FECHA
+          </label>
+
+
+          <input
+            type="date"
+            [(ngModel)]="formulario.fechaDocumento">
+
+        </div>
+
+
+        <div class="campo">
+
+          <label>
+            TIPIFICACIÓN
+          </label>
+
+
+          <select
+            [(ngModel)]="formulario.idTipificacion">
+
+
+            <option [ngValue]="null">
+              Seleccione
+            </option>
+
+
+            <option
+              *ngFor="let tip of tipificaciones"
+              [ngValue]="tip.idTipificacion">
+
+              {{ tip.nombre }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================== -->
+      <!-- UBICACIÓN -->
+      <!-- =================================== -->
+
+      <div class="grid grid-3">
+
+
+        <div class="campo">
+
+          <label>
+            NÚCLEO
+          </label>
+
+
+          <select
+            [(ngModel)]="formulario.idNucleo"
+            (change)="cambiarNucleo()">
+
+
+            <option [ngValue]="null">
+              Seleccione
+            </option>
+
+
+            <option
+              *ngFor="let nucleo of nucleos"
+              [ngValue]="nucleo.idNucleo">
+
+              {{ nucleo.nombre }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="campo">
+
+          <label>
+            GRAN UNIDAD
+          </label>
+
+
+          <select
+            [(ngModel)]="formulario.idBrigada"
+            (change)="cambiarBrigada()"
+            [disabled]="!formulario.idNucleo">
+
+
+            <option [ngValue]="null">
+              Seleccione
+            </option>
+
+
+            <option
+              *ngFor="let brigada of brigadas"
+              [ngValue]="brigada.idBrigada">
+
+              {{ brigada.nombre }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="campo">
+
+          <label>
+            UNIDAD
+          </label>
+
+
+          <select
+            [(ngModel)]="formulario.idUnidad"
+            (change)="cambiarUnidad()"
+            [disabled]="!formulario.idBrigada">
+
+
+            <option [ngValue]="null">
+              Seleccione
+            </option>
+
+
+            <option
+              *ngFor="let unidad of unidades"
+              [ngValue]="unidad.idUnidad">
+
+              {{ unidad.nombre }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================== -->
+      <!-- INSPECTORÍA SIN DESTINO -->
+      <!-- =================================== -->
+
+      <div class="grid grid-2 grid-inspectoria">
+
+
+        <div class="campo">
+
+          <label>
+            NÚCLEO IG
+          </label>
+
+
+          <select
+            [(ngModel)]="formulario.idNucleoIg"
+            (change)="cambiarNucleoIg()">
+
+
+            <option [ngValue]="null">
+              Seleccione
+            </option>
+
+
+            <option
+              *ngFor="let nucleo of nucleosIg"
+              [ngValue]="nucleo.idNucleo">
+
+              {{ obtenerNombreNucleoIg(nucleo) }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="campo">
+
+          <label>
+            IG
+          </label>
+
+
+          <select
+            [(ngModel)]="formulario.idIg"
+            [disabled]="!formulario.idNucleoIg">
+
+
+            <option [ngValue]="null">
+              Seleccione
+            </option>
+
+
+            <option
+              *ngFor="let ig of igs"
+              [ngValue]="ig.idBrigada">
+
+              {{ ig.nombre }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================== -->
+      <!-- ASUNTO -->
+      <!-- =================================== -->
+
+      <div class="campo campo-completo">
+
+        <label>
+          ASUNTO
+        </label>
+
+
+        <input
+          type="text"
+          [(ngModel)]="formulario.asunto"
+          placeholder="Ingrese el asunto">
+
+      </div>
+
+
+      <!-- =================================== -->
+      <!-- DESCRIPCIÓN -->
+      <!-- =================================== -->
+
+      <div class="campo campo-completo">
+
+        <label>
+          DESCRIPCIÓN
+        </label>
+
+
+        <textarea
+          rows="3"
+          [(ngModel)]="formulario.descripcion"
+          placeholder="Ingrese la descripción">
+        </textarea>
+
+      </div>
+
+
+      <!-- =================================== -->
+      <!-- PDFs -->
+      <!-- =================================== -->
+
+      <div class="documentos-section">
+
+
+        <div class="documentos-header">
+
+
+          <div>
+
+            <span class="documentos-label">
+              PDFs DEL EXPEDIENTE
+            </span>
+
+
+            <small>
+              Máximo 5 archivos PDF · 10 MB por archivo
+            </small>
+
+          </div>
+
+
+          <div class="contador-pdf">
+
+            {{
+              archivosActuales.length +
+              archivosNuevos.length
+            }}/5
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="estado-archivos"
+          *ngIf="cargandoArchivos">
+
+          Cargando documentos...
+
+        </div>
+
+
+        <div
+          class="sin-archivos"
+          *ngIf="
+            !cargandoArchivos &&
+            archivosActuales.length === 0 &&
+            archivosNuevos.length === 0
+          ">
+
+          No existen documentos PDF adjuntos actualmente.
+
+        </div>
+
+
+        <!-- PDFs ACTUALES -->
+
+        <div
+          class="lista-archivos"
+          *ngIf="
+            !cargandoArchivos &&
+            archivosActuales.length > 0
+          ">
+
+
+          <div
+            class="archivo-item"
+            *ngFor="let archivo of archivosActuales">
+
+
+            <button
+              type="button"
+              class="archivo-principal"
+              (click)="verPdf(archivo)">
+
+
+              <span class="pdf-icono">
+                PDF
+              </span>
+
+
+              <span class="archivo-datos">
+
+                <strong>
+                  {{ archivo.nombreArchivo }}
+                </strong>
+
+
+                <small>
+                  Documento actual · Clic para visualizar
+                </small>
+
+              </span>
+
+            </button>
+
+
+            <button
+              type="button"
+              class="btn-eliminar-pdf"
+              [disabled]="true"
+              (click)="eliminarPdf(archivo)" title="Los registros y documentos guardados se conservan; eliminación y archivo no están habilitados.">
+
+              {{
+                eliminandoArchivo === archivo.idArchivo
+                  ? '...'
+                  : '🗑'
+              }}
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- PDFs NUEVOS -->
+
+        <div
+          class="nuevos-documentos"
+          *ngIf="archivosNuevos.length > 0">
+
+
+          <div class="subtitulo-nuevos">
+
+            NUEVOS DOCUMENTOS POR AGREGAR
+
+          </div>
+
+
+          <div
+            class="archivo-item archivo-nuevo"
+            *ngFor="
+              let archivo of archivosNuevos;
+              let i = index
+            ">
+
+
+            <div class="archivo-principal no-click">
+
+
+              <span class="pdf-icono">
+                PDF
+              </span>
+
+
+              <span class="archivo-datos">
+
+                <strong>
+                  {{ archivo.name }}
+                </strong>
+
+
+                <small>
+                  Pendiente de guardar
+                </small>
+
+              </span>
+
+            </div>
+
+
+            <button
+              type="button"
+              class="btn-quitar-nuevo"
+              [disabled]="guardando"
+              (click)="quitarArchivoNuevo(i)">
+
+              ✕
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- AGREGAR PDF -->
+
+        <div class="agregar-pdf-area">
+
+
+          <input
+            #inputPdf
+            type="file"
+            class="input-pdf-oculto"
+            accept=".pdf,application/pdf"
+            multiple
+            (change)="seleccionarArchivos($event)">
+
+
+          <button
+            type="button"
+            class="btn-agregar-pdf"
+            [disabled]="
+              guardando ||
+              archivosActuales.length +
+              archivosNuevos.length >= 5
+            "
+            (click)="inputPdf.click()">
+
+            <span class="simbolo-mas">
+              +
+            </span>
+
+            AGREGAR PDF
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================== -->
+      <!-- ERROR -->
+      <!-- =================================== -->
+
+      <div
+        class="mensaje-error"
+        *ngIf="error">
+
+        {{ error }}
+
+      </div>
+
+
+      <!-- =================================== -->
+      <!-- BOTONES -->
+      <!-- =================================== -->
+
+      <div class="acciones-editar">
+
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          [disabled]="
+            guardando ||
+            eliminandoArchivo !== null
+          "
+          (click)="cerrarModal()">
+
+          CANCELAR
+
+        </button>
+
+
+        <button
+          type="button"
+          class="btn-guardar"
+          [disabled]="
+            guardando ||
+            eliminandoArchivo !== null
+          "
+          (click)="guardarCambios()">
+
+          {{
+            guardando
+              ? 'GUARDANDO...'
+              : 'GUARDAR CAMBIOS'
+          }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

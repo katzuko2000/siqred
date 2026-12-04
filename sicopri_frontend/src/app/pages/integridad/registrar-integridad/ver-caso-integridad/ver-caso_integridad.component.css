@@ -1,0 +1,1114 @@
+:host {
+  display: block;
+}
+
+.catalogo-inspectorias h3 { color: #176b49; margin: 16px 0 8px; }
+.catalogo-inspectorias p, .catalogo-inspectorias li { font-size: 13px; line-height: 1.5; }
+.catalogo-inspectorias .filtros-inspectorias { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.catalogo-inspectorias .filtros-inspectorias .campo { flex: 1 1 220px; }
+.catalogo-inspectorias select { width: 100%; padding: 9px; border: 1px solid #b6c8bc; border-radius: 5px; background: #fff; color: #23392b; }
+.catalogo-inspectorias .jerarquia-inspectoria { margin-top: 14px; padding: 12px; background: #f2f7f3; border: 1px solid #c6d9cc; border-radius: 6px; }
+
+
+/* =========================================================
+   OVERLAY
+========================================================= */
+
+.overlay-caso {
+  position: fixed;
+
+  left: 0;
+  right: 0;
+
+  top: 0;
+  bottom: 0;
+
+  z-index: 450000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 22px 22px 22px 240px;
+
+  box-sizing: border-box;
+
+  background: rgba(5, 20, 23, 0.72);
+
+  backdrop-filter: blur(2px);
+}
+
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.modal-caso {
+  width: 100%;
+
+  max-width: 1600px;
+
+  height: 94vh;
+
+  max-height: 94vh;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: #ffffff;
+
+  border: 1px solid #286d39;
+
+  border-radius: 10px;
+
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.43);
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.cabecera-caso {
+  position: relative;
+
+  flex: 0 0 58px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 60px;
+
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(
+      90deg,
+      #136e27,
+      #217d31
+    );
+
+  color: #ffffff;
+}
+
+
+.cabecera-centro {
+  text-align: center;
+}
+
+
+.cabecera-centro h2 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: 17px;
+  font-weight: 800;
+}
+
+
+.cabecera-centro span {
+  display: block;
+
+  margin-top: 4px;
+
+  color: rgba(255,255,255,.83);
+
+  font-size: 9px;
+}
+
+
+/* =========================================================
+   CERRAR
+========================================================= */
+
+.btn-cerrar-x {
+  position: absolute;
+
+  right: 14px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgba(255,255,255,.18);
+
+  color: #ffffff;
+
+  font-size: 23px;
+
+  cursor: pointer;
+}
+
+
+.btn-cerrar-x:hover {
+  background: rgba(255,255,255,.3);
+}
+
+
+/* =========================================================
+   LAYOUT PRINCIPAL
+========================================================= */
+
+.layout-caso {
+  flex: 1;
+
+  min-height: 0;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    205px;
+
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   CONTENIDO
+========================================================= */
+
+.contenido-principal {
+  min-width: 0;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  background: #ffffff;
+}
+
+
+/* =========================================================
+   TABS
+========================================================= */
+
+.tabs-caso {
+  flex: 0 0 72px;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  background: #ffffff;
+
+  border-bottom: 1px solid #d9e4dc;
+}
+
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  padding: 0 12px;
+
+  border: none;
+  border-bottom: 2px solid transparent;
+
+  background: #ffffff;
+
+  color: #445248;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  cursor: pointer;
+}
+
+
+.tab-btn:hover {
+  color: #176b35;
+}
+
+
+.tab-btn.activo {
+  color: #176b35;
+
+  border-bottom-color: #176b35;
+}
+
+
+/* =========================================================
+   CÍRCULO TAB
+========================================================= */
+
+.numero-tab {
+  width: 21px;
+  height: 21px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #a5ada8;
+
+  color: #ffffff;
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+
+.tab-btn.activo .numero-tab {
+  background: #315eb7;
+}
+
+
+/* =========================================================
+   CONTADOR PDF
+========================================================= */
+
+.contador-pdf {
+  min-width: 20px;
+  height: 20px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 5px;
+
+  box-sizing: border-box;
+
+  border-radius: 20px;
+
+  background: #688994;
+
+  color: #ffffff;
+
+  font-size: 9px;
+}
+
+
+/* =========================================================
+   CONTENIDO TAB
+========================================================= */
+
+.contenido-tab {
+  flex: 1;
+
+  min-height: 0;
+
+  padding: 16px 18px;
+
+  box-sizing: border-box;
+
+  overflow-y: auto;
+
+  background: #ffffff;
+}
+
+
+/* =========================================================
+   FORMULARIO DE DATOS
+========================================================= */
+
+.form-datos {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap:
+    13px
+    14px;
+}
+
+
+/* =========================================================
+   CAMPOS
+========================================================= */
+
+.campo {
+  min-width: 0;
+}
+
+
+.campo-doble {
+  grid-column: span 2;
+}
+
+
+.campo-completo {
+  grid-column: 1 / -1;
+}
+
+
+.campo label {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #34493e;
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   VALORES
+========================================================= */
+
+.valor {
+  min-height: 39px;
+
+  display: flex;
+  align-items: center;
+
+  padding: 8px 10px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #c9d5ce;
+
+  border-radius: 6px;
+
+  background: #ffffff;
+
+  color: #435049;
+
+  font-size: 13px;
+
+  word-break: break-word;
+}
+
+
+.valor-textarea {
+  min-height: 76px;
+
+  align-items: flex-start;
+
+  line-height: 1.45;
+
+  white-space: pre-wrap;
+}
+
+
+/* =========================================================
+   PANEL ACCIONES
+========================================================= */
+
+.panel-acciones {
+  min-width: 0;
+
+  padding: 14px 11px;
+
+  box-sizing: border-box;
+
+  border-left: 1px solid #d9e4dc;
+
+  background: #ffffff;
+}
+
+
+.acciones-titulo {
+  margin-bottom: 10px;
+
+  color: #68756e;
+
+  font-size: 8px;
+  font-weight: 800;
+
+  text-align: center;
+}
+
+
+/* =========================================================
+   BOTONES
+========================================================= */
+
+.btn-enviar,
+.btn-salir {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 39px;
+
+  padding: 7px 9px;
+
+  box-sizing: border-box;
+
+  border-radius: 5px;
+
+  font-size: 8px;
+  font-weight: 800;
+
+  cursor: pointer;
+}
+
+
+.btn-enviar {
+  border: none;
+
+  background: #11734e;
+
+  color: #ffffff;
+}
+
+
+.btn-enviar:hover {
+  background: #0d6040;
+}
+
+
+.btn-salir {
+  margin-top: 9px;
+
+  border: 1px solid #ced8d2;
+
+  background: #ffffff;
+
+  color: #455149;
+}
+
+
+.btn-salir:hover {
+  background: #f1f5f3;
+}
+
+
+/* =========================================================
+   TAB PDF - SIN PADDING GRANDE
+========================================================= */
+
+.contenido-pdf {
+  padding: 12px;
+}
+
+
+/* =========================================================
+   PDF LAYOUT
+========================================================= */
+
+.documentos-layout {
+  width: 100%;
+  height: 100%;
+
+  min-height: 500px;
+
+  display: grid;
+
+  grid-template-columns:
+    185px
+    minmax(0, 1fr);
+
+  overflow: hidden;
+
+  border: 1px solid #d2dcd6;
+
+  border-radius: 4px;
+
+  background: #ffffff;
+}
+
+
+/* =========================================================
+   LISTA PDF
+========================================================= */
+
+.lista-documentos {
+  overflow-y: auto;
+
+  border-right: 1px solid #d2dcd6;
+
+  background: #f6f9f7;
+}
+
+
+.lista-documentos-header {
+  padding: 12px 10px;
+
+  background: #3c5b55;
+
+  color: #ffffff;
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+
+.archivo-item {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 10px 8px;
+
+  box-sizing: border-box;
+
+  border: none;
+  border-bottom: 1px solid #e1e6e3;
+
+  background: transparent;
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+
+.archivo-item:hover {
+  background: #edf3ef;
+}
+
+
+.archivo-item.archivo-activo {
+  background: #e3eee8;
+}
+
+
+/* =========================================================
+   ICONO PDF
+========================================================= */
+
+.archivo-icono {
+  flex: 0 0 auto;
+
+  width: 34px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 4px;
+
+  background: #dce6e0;
+
+  color: #3e574a;
+
+  font-size: 8px;
+  font-weight: 900;
+}
+
+
+/* =========================================================
+   TEXTO PDF
+========================================================= */
+
+.archivo-info {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+}
+
+
+.archivo-info strong {
+  color: #405047;
+
+  font-size: 9px;
+}
+
+
+.archivo-info span {
+  overflow: hidden;
+
+  color: #748179;
+
+  font-size: 8px;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   VISOR
+========================================================= */
+
+.visor-documento {
+  min-width: 0;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  background: #eceeed;
+}
+
+
+.visor-header {
+  flex: 0 0 38px;
+
+  display: flex;
+  align-items: center;
+
+  padding: 0 10px;
+
+  box-sizing: border-box;
+
+  border-bottom: 1px solid #d2dcd6;
+
+  background: #ffffff;
+
+  color: #4a554f;
+
+  font-size: 9px;
+}
+
+
+/* =========================================================
+   PDF IFRAME
+========================================================= */
+
+.visor-pdf {
+  flex: 1;
+
+  width: 100%;
+  height: 100%;
+
+  min-height: 500px;
+
+  display: block;
+
+  border: none;
+
+  background: #eeeeee;
+}
+
+
+/* =========================================================
+   PDF VACÍO
+========================================================= */
+
+.visor-vacio {
+  flex: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #7c8982;
+
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   SIN ARCHIVOS
+========================================================= */
+
+.sin-archivos {
+  min-height: 350px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  border: 1px dashed #cbd6cf;
+
+  color: #748279;
+
+  font-size: 11px;
+}
+
+
+.pdf-vacio-icono {
+  width: 48px;
+  height: 58px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #e8eeeb;
+
+  border-radius: 4px;
+
+  font-size: 9px;
+  font-weight: 900;
+}
+
+
+/* =========================================================
+   CARGA
+========================================================= */
+
+.estado-carga {
+  min-height: 250px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  color: #6e7d75;
+
+  font-size: 11px;
+}
+
+
+.spinner {
+  width: 29px;
+  height: 29px;
+
+  border: 4px solid #dfe6e2;
+
+  border-top-color: #176b35;
+
+  border-radius: 50%;
+
+  animation: girar .8s linear infinite;
+}
+
+
+@keyframes girar {
+
+  to {
+    transform: rotate(360deg);
+  }
+
+}
+
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.mensaje-error {
+  padding: 12px;
+
+  border: 1px solid #e8b0ac;
+
+  border-radius: 5px;
+
+  background: #fff1f0;
+
+  color: #ac2b21;
+
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   SCROLL
+========================================================= */
+
+.contenido-tab::-webkit-scrollbar,
+.lista-documentos::-webkit-scrollbar {
+  width: 7px;
+}
+
+
+.contenido-tab::-webkit-scrollbar-track,
+.lista-documentos::-webkit-scrollbar-track {
+  background: #f0f3f1;
+}
+
+
+.contenido-tab::-webkit-scrollbar-thumb,
+.lista-documentos::-webkit-scrollbar-thumb {
+  background: #a7b5ad;
+
+  border-radius: 10px;
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1100px) {
+
+  .overlay-caso {
+    left: 0;
+
+    padding: 10px;
+  }
+
+
+  .modal-caso {
+    width: 97%;
+  }
+
+
+  .layout-caso {
+    grid-template-columns:
+      minmax(0, 1fr)
+      185px;
+  }
+
+
+  .form-datos {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+
+  .campo-doble {
+    grid-column: 1 / -1;
+  }
+
+}
+
+
+/* =========================================================
+   MÓVIL
+========================================================= */
+
+@media (max-width: 800px) {
+
+  .overlay-caso {
+    left: 0;
+    top: 0;
+
+    padding: 7px;
+  }
+
+
+  .modal-caso {
+    width: 99%;
+    height: 96vh;
+    max-height: 96vh;
+  }
+
+
+  .layout-caso {
+    grid-template-columns: 1fr;
+  }
+
+
+  .panel-acciones {
+    order: -1;
+
+    display: flex;
+
+    gap: 8px;
+
+    border-left: none;
+
+    border-bottom: 1px solid #d9e4dc;
+  }
+
+
+  .acciones-titulo {
+    display: none;
+  }
+
+
+  .btn-enviar,
+  .btn-salir {
+    margin: 0;
+  }
+
+
+  .form-datos {
+    grid-template-columns: 1fr;
+  }
+
+
+  .campo-doble,
+  .campo-completo {
+    grid-column: auto;
+  }
+
+
+  .documentos-layout {
+    grid-template-columns: 1fr;
+
+    height: auto;
+  }
+
+
+  .lista-documentos {
+    max-height: 130px;
+
+    border-right: none;
+
+    border-bottom: 1px solid #d2dcd6;
+  }
+
+}
+.catalogo-inspectorias input {
+  width: 100%; box-sizing: border-box; padding: 9px 10px;
+  border: 1px solid #bcc8bf; border-radius: 5px; font: inherit;
+}
+.catalogo-inspectorias > button {
+  padding: 10px 16px; margin: 12px 0; border: 0; border-radius: 5px;
+  background: #376b4c; color: white; cursor: pointer;
+}
+.catalogo-inspectorias button:disabled, .btn-enviar:disabled {
+  opacity: .45; cursor: not-allowed;
+}
+
+
+.catalogo-inspectorias > section { margin: 20px 0; }
+.catalogo-inspectorias app-respuestas-integridad { display: block; border-top: 1px solid #d9e4dc; margin-top: 24px; }
+.catalogo-inspectorias .valor { display: block; margin: 8px 0; line-height: 1.6; overflow-wrap: anywhere; }
+.form-datos small { color: #68756e; font-size: 11px; }
+.form-datos h3 { margin: 0 0 12px; font-size: 15px; color: #285334; }
+.tabs-caso .tab-btn { font-size: 12px; }
+@media (max-width: 600px) {
+  .tabs-caso .tab-btn { font-size: 10px; gap: 5px; padding: 0 5px; }
+}
+
+/* Panel de acciones de Integridad con la misma distribución en las tres pestañas. */
+.layout-caso { grid-template-columns: minmax(0, 1fr) 245px; }
+.layout-caso .tabs-caso { padding: 11px 18px 0; box-sizing: border-box; }
+.layout-caso .tab-btn { min-height: 53px; font-size: 11px; }
+.contenido-seguimiento { padding: 17px 20px; background: #fffefe; }
+.contenido-seguimiento .seguimiento-cabecera {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px;
+}
+.contenido-seguimiento .seguimiento-cabecera h3 { margin: 0; color: #27352e; font-size: 14px; font-weight: 900; }
+.contenido-seguimiento .seguimiento-cabecera p { margin: 5px 0 0; color: #d62f2f; font-size: 12px; font-weight: 700; }
+.contenido-seguimiento .seguimiento-cabecera .seguimiento-ok { color: #176b49; }
+.form-seguimiento {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 220px; gap: 8px; padding: 10px;
+  border: 1px solid #6262ff; border-radius: 4px; background: #ffffff;
+}
+.campo-seguimiento { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.campo-seguimiento label { color: #69716d; font-size: 10px; font-weight: 800; }
+.campo-seguimiento input {
+  width: 100%; height: 42px; box-sizing: border-box; padding: 0 10px;
+  border: 1px solid #cfd7d2; border-radius: 3px; background: #ffffff; color: #3f4944;
+}
+.contenido-seguimiento .responsable-breve { margin: 14px 0; font-size: 12px; color: #526358; }
+.layout-caso .panel-acciones { min-height: 0; overflow-y: auto; padding: 15px 13px; border-color: #dce4df; background: #f8f9f8; }
+.layout-caso .acciones-titulo { padding-bottom: 7px; margin-bottom: 13px; border-bottom: 2px solid #28312c; color: #222b26; font-size: 11px; font-weight: 900; letter-spacing: .4px; }
+.layout-caso .panel-acciones button { width: 100%; min-height: 42px; margin: 0 0 9px; padding: 7px 10px; border: none; border-radius: 5px; color: white; font-size: 10px; font-weight: 900; cursor: pointer; }
+.layout-caso .btn-enviar { background: #169408; }
+.layout-caso .btn-enviar:hover:not(:disabled) { background: #117707; }
+.layout-caso .btn-salir { min-height: 38px; margin-top: 9px; background: #8e2916; }
+.layout-caso .btn-salir:hover { background: #752113; }
+.layout-caso .btn-respuesta { background: #1d63b7; }
+.layout-caso .btn-remitir { background: #176b49; }
+.layout-caso .btn-observar { background: #a63a1d; }
+.layout-caso .panel-acciones button:disabled { opacity: .5; cursor: not-allowed; }
+.indicaciones-seguimiento { margin-top: 12px; }
+.indicaciones-seguimiento label { display: block; margin-bottom: 7px; color: #69716d; font-size: 10px; font-weight: 800; }
+.indicaciones-seguimiento textarea { width: 100%; min-height: 130px; padding: 10px; box-sizing: border-box; border: 1px solid #cfd7d2; border-radius: 3px; font: inherit; resize: vertical; }
+.indicaciones-seguimiento p { font-size: 12px; line-height: 1.5; color: #526358; overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+  .layout-caso { grid-template-columns: minmax(0, 1fr) 185px; }
+  .layout-caso .panel-acciones { order: initial; display: block; border-bottom: 0; border-left: 1px solid #dce4df; }
+  .layout-caso .acciones-titulo { display: block; }
+  .layout-caso .tabs-caso { padding: 5px 6px 0; }
+  .layout-caso .tab-btn { font-size: 9px; gap: 4px; padding: 0 3px; }
+}
+@media (max-width: 600px) {
+  .layout-caso { display: block; overflow-y: auto; }
+  .layout-caso .contenido-principal { min-height: 300px; }
+  .layout-caso .panel-acciones { border-left: 0; border-top: 1px solid #dce4df; }
+  .form-seguimiento { grid-template-columns: 1fr; }
+}
+
+.form-seguimiento:not(:has(.acciones-plazo)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.acciones-plazo { display: grid; grid-template-rows: 1fr 1fr; }
+.acciones-plazo button { min-height: 30px; border: 0; border-radius: 4px; color: white; font-size: 10px; font-weight: 900; cursor: pointer; }
+.acciones-plazo .btn-guardar-plazo { background: #1919e8; border-radius: 4px 4px 0 0; }
+.acciones-plazo .btn-cancelar-plazo { background: #f10b0b; border-radius: 0 0 4px 4px; }
+.acciones-plazo .btn-editar-plazo { background: #176b49; min-height: 38px; grid-row: 1 / -1; align-self: center; }
+.contenido-seguimiento .btn-trazabilidad { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 18px 0 0; padding: 14px 12px; background: #ffffff; color: #176b49; border: 1px solid #dce4df; border-radius: 4px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.btn-trazabilidad span { font-size: 20px; }
+.validacion-plazo { color: #ac2b21; font-size: 12px; }
+.respuestas-overlay { position: fixed; inset: 0; z-index: 500000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(7, 19, 12, .72); }
+.respuestas-overlay[hidden] { display: none; }
+.respuestas-modal { width: min(1050px, 95vw); max-height: 94vh; overflow: hidden; border: 1px solid #1e5e20; border-radius: 14px; background: white; box-shadow: 0 25px 70px rgba(0, 0, 0, .45); }
+.respuestas-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; color: white; background: linear-gradient(135deg, #104b12, #0b340c); }
+.respuestas-header h2 { margin: 0; color: #d8ffd3; font-size: 18px; font-weight: 900; }
+.respuestas-header p { margin: 5px 0 0; font-size: 11px; }
+.respuestas-header button { width: 36px; height: 36px; border: 0; border-radius: 50%; color: white; background: rgba(255,255,255,.18); cursor: pointer; }
+.respuestas-body { max-height: calc(94vh - 80px); overflow-y: auto; padding: 20px 28px; }
+@media (max-width: 1100px) { .form-seguimiento { grid-template-columns: repeat(3, minmax(0, 1fr)) 100px; } }
+@media (max-width: 600px) { .form-seguimiento, .form-seguimiento:not(:has(.acciones-plazo)) { grid-template-columns: 1fr; } }
+
+.respuestas-overlay { left: 220px; box-sizing: border-box; }
+.respuestas-modal { width: min(1050px, 100%); box-sizing: border-box; }
+@media (max-width: 480px) { .respuestas-overlay { left: 200px; padding: 8px; } }
+
+.respuestas-modal { display: flex; flex-direction: column; }
+.respuestas-header { flex-shrink: 0; }
+.respuestas-body { min-height: 0; max-height: none; flex: 1; box-sizing: border-box; }
+
+/* Distribución del documento y adjuntos alineada con QRD, exclusiva de Integridad. */
+.cabecera-caso { flex-basis: 78px; background: linear-gradient(180deg, #148022, #0d651d); }
+.cabecera-centro h2 { font-size: 20px; }
+.cabecera-centro span { font-size: 12px; font-weight: 700; margin-top: 9px; color: white; }
+.contenido-tab { padding: 22px 20px; }
+.form-datos { gap: 17px 14px; }
+.fila-datos { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.fila-documento { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fila-inspectoria { border-top: 1px solid #e1e8e3; padding-top: 15px; }
+.campo { display: flex; flex-direction: column; }
+.campo label { min-height: 14px; margin-bottom: 8px; color: #536158; font-size: 10px; line-height: 1.4; }
+.campo .valor { flex: 1; min-height: 42px; background: #f7faf8; font-size: 12px; line-height: 1.5; }
+.campo .valor-textarea { min-height: 76px; }
+.layout-caso .panel-acciones { padding: 20px 14px; }
+.layout-caso .panel-acciones button { min-height: 44px; font-size: 11px; }
+.mensaje-gestion { color: #176b49; font-size: 12px; line-height: 1.5; }
+.documentos-layout { display: flex; flex-direction: column; border: 0; min-height: 0; height: auto; overflow: visible; gap: 16px; }
+.lista-documentos { display: flex; gap: 8px; flex-wrap: wrap; flex-shrink: 0; border: 0; background: white; overflow: visible; }
+.lista-documentos-header { display: none; }
+.archivo-item { width: auto; max-width: 100%; padding: 8px 12px; border: 1px solid #c9dbcf; border-radius: 5px; background: #eef5f0; }
+.archivo-item.archivo-activo { background: #246c30; color: white; border-color: #246c30; }
+.archivo-icono { width: 24px; height: 24px; border-radius: 50%; font-size: 8px; }
+.archivo-info strong { display: none; }
+.archivo-info span { font-size: 11px; color: inherit; white-space: normal; overflow-wrap: anywhere; }
+.visor-documento { border: 1px solid #cbd5ce; border-radius: 4px; overflow: hidden; }
+.visor-header { font-size: 11px; background: #eef1f4; }
+.respuestas-modal { width: min(1180px, 100%); }
+.respuestas-header { position: relative; justify-content: center; min-height: 78px; box-sizing: border-box; padding: 12px 65px; text-align: center; background: linear-gradient(180deg, #12591b, #27782f); }
+.respuestas-header h2 { font-size: 20px; color: #57ff4f; }
+.respuestas-header p { font-size: 11px; font-weight: 700; }
+.respuestas-header button { position: absolute; right: 17px; font-size: 18px; }
+.respuestas-body { padding: 0; }
+@media (max-width: 1100px) { .fila-documento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 800px) {
+  .fila-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .respuestas-overlay { left: 0; padding: 12px; }
+}
+@media (max-width: 600px) {
+  .fila-datos { grid-template-columns: 1fr; }
+  .cabecera-centro h2 { font-size: 15px; }
+  .layout-caso .panel-acciones { padding: 16px; }
+}
+
+/* El componente de respuesta administra su área desplazable y su pie fijo. */
+.respuestas-body { display: flex; overflow: hidden; }
+
+.actuacion-overlay { position: fixed; inset: 0; z-index: 500100; background: #07130cbb; display: grid; place-items: center; padding: 24px; }
+.actuacion-modal { width: min(640px, 100%); max-height: 90vh; overflow: auto; border-radius: 14px; background: white; padding: 28px; box-sizing: border-box; color: #29483a; }
+.actuacion-modal h2 { color: #176442; font-size: 21px; }
+.actuacion-modal label { display: block; font-size: 13px; font-weight: 700; margin: 16px 0 8px; }
+.actuacion-modal textarea { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid #abc5b7; border-radius: 6px; }
+.actuacion-botones { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+.actuacion-botones button { width: auto; padding: 14px 24px; }
