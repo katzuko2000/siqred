@@ -7,6 +7,6 @@ export const certGuard: CanActivateFn = async (_route, state) => {
   const p = inject(PrototipoService), router = inject(Router);
   const c = await p.actualizarContexto();
   const base = moduloRol(c.rol) === 'INTEGRIDAD' ? '/pages/integridad/' : '/pages/qrd' + nivelRol(c.rol) + '/';
-  if (c.rol === 1) return ['/pages/home', '/pages/manual'].includes(state.url) || router.parseUrl('/pages/home');
+  if (c.rol === 1) return state.url.startsWith('/pages/admin/') || ['/pages/home', '/pages/manual'].includes(state.url) || router.parseUrl('/pages/home');
   return state.url.startsWith(base) || router.parseUrl(rutaRol(c.rol));
 };

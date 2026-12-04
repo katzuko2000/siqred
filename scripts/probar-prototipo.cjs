@@ -128,12 +128,21 @@ async function prueba(nombre,fn){await fn();registros.push({prueba:nombre,result
   await prueba('Cola de escritura conserva registros simultáneos',async()=>{
     const antes=memoria.estado.casos.length;await Promise.all([call('POST','/expedientes',registro('QRD')),call('POST','/expedientes',registro('QRD'))]);assert.equal(memoria.estado.casos.length,antes+2);
   });
+  await prueba('Administrador: menús completos y consulta de ambos módulos sin cambiar de rol',async()=>{
+    await rol(2); await assert.rejects(call('GET','/prototipo/estadistica-admin'),/Administrador/);
+    await rol(1); const menus=await call('POST','/menus/user');
+    assert.deepEqual(menus.map(m=>m.name),['INICIO','USUARIOS','ESTADÍSTICA INTEGRIDAD','ESTADÍSTICA QRD','MANTENIMIENTO','MANUAL']);
+    const rows=await call('GET','/prototipo/estadistica-admin');
+    assert(rows.some(r=>r.categoria==='INTEGRIDAD'));assert(rows.some(r=>r.categoria==='QRD'));
+    assert.equal(rows.length,memoria.estado.casos.filter(c=>c.expediente.activo==='S').length);
+    assert.equal(memoria.estado.contexto.rol,1);await rol(3);
+  });
   await prueba('Restablecimiento exige confirmación, borra solo sus datos y permite reponer escenarios',async()=>{
     const n=memoria.estado.casos.length;await assert.rejects(call('POST','/prototipo/restablecer',{}),/Confirme/);assert.equal(memoria.estado.casos.length,n);
     await call('POST','/prototipo/restablecer',{confirmado:true});assert.equal(memoria.estado.casos.length,0);assert.equal(memoria.archivos.size,0);
     await call('GET','/prototipo/iniciar');assert.equal(memoria.estado.casos.length,0);assert.equal((await call('POST','/prototipo/preparar')).total,10);
   });
   fs.mkdirSync(path.join(root,'docs/evidencias-prototipo'),{recursive:true});
-  fs.writeFileSync(path.join(root,'docs/evidencias-prototipo/pruebas-motor.json'),JSON.stringify({fecha:new Date().toISOString(),alcance:'Motor real; persistencia en memoria.',pruebas:registros},null,2));
+  fs.writeFileSync(path.join(root,'docs/evidencias-prototipo/pruebas-motor.json'),JSON.stringify({fecha:new Date().toISOString(),alcance:'Motor real; persistencia en memoria. La prueba de IndexedDB se realizó adicionalmente en navegador.',pruebas:registros},null,2));
   console.log(registros.length+' pruebas completadas.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

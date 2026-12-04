@@ -1,3 +1,4 @@
+import { AdministracionComponent } from '../shared/administracion.component';
 import { Routes } from '@angular/router';
 import { certGuard } from '../guard/cert.guard';
 import { ModuloInfoComponent } from '../shared/modulo-info.component';
@@ -13,6 +14,7 @@ import { ListadoQrd4Component } from './qrd-nivel4-total/listado-qrd4/listado-qr
 import { RegistrarIntegridadComponent } from './integridad/registrar-integridad/registrar_integridad.component';
 import { PendientesIntegridadComponent } from './integridad/pendientes-integridad/pendientes_integridad.component';
 export const pagesRoutes: Routes = [
+...['usuarios','estadistica-integridad','estadistica-qrd','mantenimiento'].map(v => ({path:'admin/'+v,component:AdministracionComponent,data:{vista:v},canActivate:[certGuard]})),
 {path:'integridad/registrar',component:RegistrarIntegridadComponent,canActivate:[certGuard]},
 {path:'integridad/pendientes',component:PendientesIntegridadComponent,canActivate:[certGuard]},
 {path:'integridad/listado',component:PendientesIntegridadComponent,canActivate:[certGuard]},

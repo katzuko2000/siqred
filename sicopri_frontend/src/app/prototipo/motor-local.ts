@@ -46,7 +46,7 @@ export class MotorLocal {
     localContextSwitcher: true, roles, roleActiveIdRole: this.estado.contexto.rol }; }
   private menus(): any[] {
     const base = this.estado.contexto.rol === 1 ? '/pages' : this.modulo === 'INTEGRIDAD' ? '/pages/integridad' : '/pages/qrd' + this.nivel;
-    if (this.estado.contexto.rol === 1) return [{ idMenu: 1, name: 'INICIO', icon: '⌂', url: '/pages/home' }, { idMenu: 2, name: 'MANUAL', icon: '▤', url: '/pages/manual' }];
+    if (this.estado.contexto.rol === 1) return [{ idMenu: 1, name: 'INICIO', icon: '⌂', url: '/pages/home' }, { idMenu: 2, name: 'USUARIOS', icon: '♙', url: '/pages/admin/usuarios' }, { idMenu: 3, name: 'ESTADÍSTICA INTEGRIDAD', icon: '▥', url: '/pages/admin/estadistica-integridad' }, { idMenu: 4, name: 'ESTADÍSTICA QRD', icon: '▥', url: '/pages/admin/estadistica-qrd' }, { idMenu: 5, name: 'MANTENIMIENTO', icon: '⚙', url: '/pages/admin/mantenimiento' }, { idMenu: 6, name: 'MANUAL', icon: '▤', url: '/pages/manual' }];
     return ['INICIO', 'REGISTRAR', 'PENDIENTES', 'LISTADO TOTAL', 'ESTADÍSTICA', 'MANUAL']
       .map((name, i) => ({ idMenu: i + 1, name, icon: ['⌂', '＋', '▣', '☷', '▥', '▤'][i],
         url: base + '/' + ['inicio', 'registrar', 'pendientes', 'listado', 'estadistica', 'manual'][i] }))
@@ -302,6 +302,7 @@ export class MotorLocal {
     if (path === '/prototipo/resumen') return { total: this.estado.casos.filter(c => c.expediente.activo === 'S').length,
       integridad: this.estado.casos.filter(c => c.expediente.activo === 'S' && c.expediente.categoria === 'INTEGRIDAD').length,
       qrd: this.estado.casos.filter(c => c.expediente.activo === 'S' && c.expediente.categoria === 'QRD').length };
+    if (path === '/prototipo/estadistica-admin') { exigir(this.estado.contexto.rol === 1 && method === 'GET', 'Seleccione la vista Administrador.'); return this.estado.casos.filter(c => c.expediente.activo === 'S').map(c => ({ ...this.detalle(c) })); }
     if (path === '/menus/user') return this.menus();
     if (path === '/users/roles') return roles;
     if (path === '/users/nucleos') return nucleos;

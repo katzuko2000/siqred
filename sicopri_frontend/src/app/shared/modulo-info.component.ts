@@ -4,9 +4,10 @@ import { RouterLink, ActivatedRoute } from '@angular/router';
 import { PrototipoService } from '../prototipo/prototipo.service';
 import { moduloRol, nivelRol, roles, estados } from '../prototipo/catalogos';
 import { IntegridadEstadisticaComponent } from './integridad-estadistica.component';
+import { BienvenidaComponent } from './bienvenida.component';
 @Component({
- selector:'app-modulo-info',standalone:true,imports:[CommonModule,RouterLink,IntegridadEstadisticaComponent],
- template:`<app-integridad-estadistica *ngIf="titulo === 'Estadística' && integridad && nivel === 2"></app-integridad-estadistica><div class="registrar-page" *ngIf="!(titulo === 'Estadística' && integridad && nivel === 2)"><div class="registrar-card">
+ selector:'app-modulo-info',standalone:true,imports:[CommonModule,RouterLink,IntegridadEstadisticaComponent,BienvenidaComponent],
+ template:`<app-bienvenida *ngIf="titulo === 'Inicio' && (admin || (integridad && nivel === 2))" [admin]="admin"></app-bienvenida><app-integridad-estadistica *ngIf="titulo === 'Estadística' && integridad && nivel === 2"></app-integridad-estadistica><div class="registrar-page" *ngIf="!(titulo === 'Estadística' && integridad && nivel === 2) && !(titulo === 'Inicio' && (admin || (integridad && nivel === 2)))"><div class="registrar-card">
  <div class="titulo-container"><div class="titulo-icono">▤</div><div><h2>{{nombre}} — {{titulo}}</h2>
  <p>SIQRED — Sistema de Quejas, Reclamos, Denuncias e Integridad</p></div></div>
  <div class="contenido">
